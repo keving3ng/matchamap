@@ -9,7 +9,6 @@ export const useAppFeatures = () => {
   const isPassportEnabled = useFeatureToggle('ENABLE_PASSPORT')
   const isEventsEnabled = useFeatureToggle('ENABLE_EVENTS')
   const isMenuEnabled = useFeatureToggle('ENABLE_MENU')
-  const isCitySelectorEnabled = useFeatureToggle('ENABLE_CITY_SELECTOR')
   const isUserAccountsEnabled = useFeatureToggle('ENABLE_USER_ACCOUNTS')
   const showComingSoon = useFeatureToggle('SHOW_COMING_SOON')
 
@@ -17,7 +16,6 @@ export const useAppFeatures = () => {
     isPassportEnabled,
     isEventsEnabled,
     isMenuEnabled,
-    isCitySelectorEnabled,
     isUserAccountsEnabled,
     showComingSoon,
   }

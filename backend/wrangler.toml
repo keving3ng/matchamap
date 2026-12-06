@@ -15,12 +15,6 @@ database_name = "matchamap-db"
 database_id = "69667043-3d25-4fe2-9bac-1a8d42a7c25c"
 migrations_dir = "drizzle/migrations"
 
-# R2 bucket for photo storage
-[[r2_buckets]]
-binding = "PHOTOS_BUCKET"
-bucket_name = "matchamap-photos"
-preview_bucket_name = "matchamap-photos-dev"
-
 # Production environment variables (default)
 [vars]
 ENVIRONMENT = "production"
@@ -30,7 +24,6 @@ ALLOWED_ORIGINS = "https://matchamap.club,https://*.matchamap.club,https://match
 # NOTE: In local dev with 'npx wrangler dev', this setting is ignored by the code
 # to prevent cookie issues with localhost (cookies.ts detects local dev automatically)
 COOKIE_DOMAIN = ".matchamap.club"
-PHOTOS_BASE_URL = "https://photos.matchamap.club"
 
 # SECURITY: Required secrets (set via Wrangler CLI)
 # NEVER commit secrets to git - they must be set via Wrangler CLI:
@@ -61,8 +54,3 @@ binding = "DB"
 database_name = "matchamap-db"
 database_id = "69667043-3d25-4fe2-9bac-1a8d42a7c25c"
 
-# R2 bucket for dev environment
-[[env.dev.r2_buckets]]
-binding = "PHOTOS_BUCKET"
-bucket_name = "matchamap-photos-dev"
-preview_bucket_name = "matchamap-photos-dev"

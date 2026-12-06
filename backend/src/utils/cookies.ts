@@ -79,8 +79,6 @@ export function createAuthCookie(
     `Max-Age=${options.maxAge}`,
   ].filter(Boolean);
 
-  console.log(`🍪 [COOKIE] Creating ${name} cookie:`, parts.join('; '));
-
   return parts.join('; ');
 }
 
@@ -109,8 +107,6 @@ export function clearAuthCookie(name: string, path: string = '/', env: Env): str
     `Path=${path}`,
     'Max-Age=0',
   ].filter(Boolean);
-
-  console.log(`🍪 [COOKIE] Clearing ${name} cookie:`, parts.join('; '));
 
   return parts.join('; ');
 }

@@ -2,48 +2,9 @@ import { Env } from '../types';
 import { SECURITY_CONSTANTS } from '../constants';
 
 /**
- * Security headers middleware
- *
- * Adds essential security headers to all responses to protect against
- * common web vulnerabilities.
+ * Security headers added to every API response (see utils/response.ts).
  */
-
-interface SecurityHeadersOptions {
-  /**
-   * Content-Security-Policy directives
-   * Default: Strict policy for API endpoints
-   */
-  contentSecurityPolicy?: string;
-
-  /**
-   * Enable HSTS (HTTP Strict Transport Security)
-   * Default: true in production
-   */
-  enableHSTS?: boolean;
-
-  /**
-   * HSTS max-age in seconds
-   * Default: 1 year (31536000)
-   */
-  hstsMaxAge?: number;
-}
-
-const DEFAULT_OPTIONS: SecurityHeadersOptions = {
-  contentSecurityPolicy: "default-src 'none'", // API only, no content
-  enableHSTS: true,
-  hstsMaxAge: SECURITY_CONSTANTS.HSTS_MAX_AGE, // 1 year
-};
-
-/**
- * Get security headers to add to responses
- */
-export function getSecurityHeaders(
-  env: Env,
-  options: SecurityHeadersOptions = {}
-): Record<string, string> {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
-  const isProduction = env.ENVIRONMENT === 'production';
-
+export function getSecurityHeaders(env: Env): Record<string, string> {
   const headers: Record<string, string> = {
     // Prevent MIME type sniffing
     'X-Content-Type-Options': 'nosniff',
@@ -62,16 +23,14 @@ export function getSecurityHeaders(
 
     // Permissions policy (restrict browser features)
     'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+
+    // API only serves JSON, never content
+    'Content-Security-Policy': "default-src 'none'",
   };
 
-  // Content Security Policy
-  if (opts.contentSecurityPolicy) {
-    headers['Content-Security-Policy'] = opts.contentSecurityPolicy;
-  }
-
-  // HSTS (only in production and over HTTPS)
-  if (isProduction && opts.enableHSTS) {
-    headers['Strict-Transport-Security'] = `max-age=${opts.hstsMaxAge}; includeSubDomains; preload`;
+  // HSTS (production only)
+  if (env.ENVIRONMENT === 'production') {
+    headers['Strict-Transport-Security'] = `max-age=${SECURITY_CONSTANTS.HSTS_MAX_AGE}; includeSubDomains; preload`;
   }
 
   return headers;

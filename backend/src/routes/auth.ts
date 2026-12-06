@@ -99,9 +99,6 @@ export async function login(request: IRequest, env: Env): Promise<Response> {
     const accessCookie = createAuthCookie('access_token', accessToken, { maxAge: accessMaxAge }, env);
     const refreshCookie = createAuthCookie('refresh_token', refreshToken, { maxAge: refreshMaxAge, path: '/api/auth/refresh' }, env);
 
-    console.log('🍪 [LOGIN] Setting access_token cookie:', accessCookie);
-    console.log('🍪 [LOGIN] Setting refresh_token cookie:', refreshCookie);
-
     response.headers.append('Set-Cookie', accessCookie);
     response.headers.append('Set-Cookie', refreshCookie);
 

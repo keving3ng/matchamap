@@ -7,19 +7,6 @@ ENABLE_PASSPORT:
   dev: false
   prod: false
 
-
-# Search Functionality
-# Allows users to search for cafes by name, neighborhood, or other criteria
-ENABLE_SEARCH:
-  dev: true
-  prod: true
-
-# Geolocation Services
-# Enables user location detection and distance calculations from cafes
-ENABLE_GEOLOCATION:
-  dev: true
-  prod: true
-
 # Admin Panel
 # Internal tools for managing content and viewing analytics
 # SECURITY: Backend enforces JWT auth + admin role check - UI just shows/hides routes
@@ -45,33 +32,9 @@ ENABLE_MENU:
   dev: true
   prod: true
 
-# City Selector
-# Dropdown to select different cities (Toronto, Montreal, Tokyo)
-ENABLE_CITY_SELECTOR:
-  dev: true
-  prod: false
-
-# ============================================================================
-# USER ACCOUNT FEATURES (Phase 2)
-# All user features require ENABLE_USER_ACCOUNTS to be enabled
-# ============================================================================
-
-# User Accounts - Base System
+# User Accounts
 # Admin login only in prod (no public sign-up). /login route kept for admin access.
 ENABLE_USER_ACCOUNTS:
-  dev: true
-  prod: false
-
-# User Profiles
-# Public user profile pages showing activity and stats
-ENABLE_USER_PROFILES:
-  dev: true
-  prod: false
-
-# User Social Features (Phase 2 - All-in-One)
-# Includes: check-ins, reviews, ratings, photos, following, activity feed, badges, leaderboards, favorites, lists
-# Disabled in prod per PRODUCT_FOUNDATION - we're a curated guide, not a social app
-ENABLE_USER_SOCIAL:
   dev: true
   prod: false
 
@@ -86,18 +49,6 @@ ENABLE_CONTACT:
 ENABLE_ABOUT:
   dev: true
   prod: true
-
-# Store/Shop Page
-# E-commerce page for matcha-related products and merch
-ENABLE_STORE:
-  dev: true
-  prod: false
-
-# Settings Page
-# User preferences and app settings
-ENABLE_SETTINGS:
-  dev: true
-  prod: false
 
 # Route Display
 # Shows walking/driving routes from user location to cafes on the map

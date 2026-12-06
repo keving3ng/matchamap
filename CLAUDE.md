@@ -662,7 +662,7 @@ npm test -- --ui         # Interactive UI mode
 
 Authentication is for **editors only** (admin panel). No public sign-up or profiles in the simplified product.
 
-**Feature flags:** `ENABLE_USER_ACCOUNTS` (for admin login), `ENABLE_USER_PROFILES`, `ENABLE_USER_SOCIAL` — typically off for public in prod; see [SIMPLIFICATION_PLAN.md](docs/SIMPLIFICATION_PLAN.md).
+**Feature flags:** `ENABLE_USER_ACCOUNTS` shows the sign-in link (off in prod; editors use `/login` directly); see [SIMPLIFICATION_PLAN.md](docs/SIMPLIFICATION_PLAN.md).
 
 **Implemented (for admin):**
 - JWT auth (login, refresh, logout), protected routes, session expiry dialog
@@ -886,27 +886,7 @@ With backend in place, content updates via admin UI (protected by JWT auth). No 
 
 All feature flags are defined in `frontend/src/config/features.yaml` with separate `dev` and `prod` values.
 
-**Current Feature Flags:**
-```yaml
-ENABLE_PASSPORT: false (dev/prod)       # Matcha Passport
-ENABLE_SEARCH: true (dev/prod)          # Search functionality
-ENABLE_GEOLOCATION: true (dev/prod)     # Geolocation services
-ENABLE_ADMIN_PANEL: true (dev/prod)     # Admin panel
-SHOW_COMING_SOON: false/true (dev/prod) # Coming soon page
-ENABLE_EVENTS: true (dev/prod)          # Events page
-ENABLE_MENU: true/false (dev/prod)      # Hamburger menu
-ENABLE_CITY_SELECTOR: true/false        # Multi-city selector
-
-# User Account Features (Phase 2)
-ENABLE_USER_ACCOUNTS: true (dev/prod)   # Base user system
-ENABLE_USER_PROFILES: true/false        # Public profiles
-ENABLE_USER_SOCIAL: true/true           # Social features
-ENABLE_CONTACT: true/false              # Contact page
-ENABLE_ABOUT: true/false                # About page
-ENABLE_STORE: true/false                # Store page
-ENABLE_SETTINGS: true/false             # Settings page
-ENABLE_ROUTE_DISPLAY: false (dev/prod)  # Route visualization
-```
+**Current Feature Flags:** see the table in `docs/feature-flags-guide.md` (`ENABLE_PASSPORT`, `ENABLE_ADMIN_PANEL`, `SHOW_COMING_SOON`, `ENABLE_EVENTS`, `ENABLE_MENU`, `ENABLE_USER_ACCOUNTS`, `ENABLE_CONTACT`, `ENABLE_ABOUT`, `ENABLE_ROUTE_DISPLAY`).
 
 **Using feature flags:**
 ```tsx
