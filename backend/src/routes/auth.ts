@@ -1,10 +1,9 @@
 import { IRequest } from 'itty-router';
 import { eq } from 'drizzle-orm';
 import { Env } from '../types';
-import { getDb, users, sessions, userProfiles, User } from '../db';
+import { getDb, users, sessions } from '../db';
 import { jsonResponse, errorResponse, badRequestResponse } from '../utils/response';
 import {
-  hashPassword,
   verifyPassword,
   signToken,
   generateSessionToken,
@@ -12,96 +11,9 @@ import {
   JWTPayload,
 } from '../utils/auth';
 import { AuthenticatedRequest } from '../middleware/auth';
-import { safeValidate, registerSchema, loginSchema, refreshTokenSchema } from '../validators';
+import { safeValidate, loginSchema } from '../validators';
 import { AUTH_CONSTANTS, HTTP_STATUS, JWT_EXPIRY, JWT_EXPIRY_SECONDS } from '../constants';
 import { createAuthCookie, clearAuthCookie } from '../utils/cookies';
-
-/**
- * POST /api/auth/register
- * Register a new user (can be restricted to admin-only later)
- */
-export async function register(request: IRequest, env: Env): Promise<Response> {
-  try {
-    const body = await request.json();
-
-    // Validate input using Zod schema
-    const validation = safeValidate(registerSchema, body);
-    if (!validation.success) {
-      return badRequestResponse(validation.error, request as Request, env);
-    }
-
-    const { email, username, password } = validation.data;
-
-    const db = getDb(env.DB);
-
-    // Check if user already exists
-    const existingUser = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email.toLowerCase()))
-      .get();
-
-    if (existingUser) {
-      return badRequestResponse('User with this email already exists', request as Request, env);
-    }
-
-    // Check if username is taken
-    const existingUsername = await db
-      .select()
-      .from(users)
-      .where(eq(users.username, username))
-      .get();
-
-    if (existingUsername) {
-      return badRequestResponse('Username already taken', request as Request, env);
-    }
-
-    // Hash password
-    const passwordHash = await hashPassword(password);
-
-    // Create user (always as regular user - admins must be promoted via database)
-    const result = await db
-      .insert(users)
-      .values({
-        email: email.toLowerCase(),
-        username,
-        passwordHash,
-        role: 'user',
-      })
-      .returning()
-      .get();
-
-    // Create default profile for the new user
-    try {
-      await db
-        .insert(userProfiles)
-        .values({
-          userId: result.id,
-          // All other fields will use their default values
-        })
-        .run();
-    } catch (profileError) {
-      // Log error but don't fail registration if profile creation fails
-      console.error('Failed to create default profile:', profileError);
-    }
-
-    // Return user without password hash
-    const { passwordHash: _, ...userWithoutPassword } = result;
-
-    return jsonResponse(
-      {
-        message: 'User registered successfully',
-        user: userWithoutPassword,
-      },
-      HTTP_STATUS.CREATED,
-      request as Request,
-      env
-    );
-  } catch (error) {
-    console.error('Registration error:', error);
-    return errorResponse('Registration failed', HTTP_STATUS.INTERNAL_SERVER_ERROR, request as Request, env);
-  }
-}
 
 /**
  * POST /api/auth/login

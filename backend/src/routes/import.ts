@@ -12,7 +12,6 @@ import {
   DEFAULT_CITY,
   type ValidatedCafe,
 } from '../utils/validation'
-import { ZodError } from 'zod'
 
 /**
  * Bulk import cafes and drinks from CSV data

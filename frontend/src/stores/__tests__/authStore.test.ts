@@ -58,27 +58,6 @@ describe('authStore', () => {
     })
   })
 
-  describe('register', () => {
-    const data = { email: 'new@example.com', username: 'newuser', password: 'password123' }
-
-    it('logs in automatically after registering', async () => {
-      mockFetch.mockResolvedValueOnce(ok()).mockResolvedValueOnce(ok({ user }))
-      await store().register(data)
-
-      expect(mockFetch.mock.calls[1][0]).toContain('/api/auth/login')
-      expect(mockFetch.mock.calls[1][1].body).toBe(JSON.stringify({ email: data.email, password: data.password }))
-      expect(store().isAuthenticated).toBe(true)
-    })
-
-    it('stores the error and does not log in on failure', async () => {
-      mockFetch.mockResolvedValueOnce(fail({ error: 'Email taken' }))
-      await expect(store().register(data)).rejects.toThrow('Email taken')
-      expect(mockFetch).toHaveBeenCalledTimes(1)
-      expectLoggedOut()
-      expect(store().error).toBe('Email taken')
-    })
-  })
-
   it('logout clears state and calls the logout endpoint, even if it fails', () => {
     loggedIn()
     mockFetch.mockRejectedValueOnce(new Error('offline'))

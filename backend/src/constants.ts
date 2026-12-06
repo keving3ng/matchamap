@@ -9,20 +9,11 @@
  * Authentication and Security Constants
  */
 export const AUTH_CONSTANTS = {
-  /** Minimum password length for user registration and validation */
-  PASSWORD_MIN_LENGTH: 12,
-  
   /** Session expiry duration in milliseconds (7 days) for regular users */
   SESSION_EXPIRY_MS: 7 * 24 * 60 * 60 * 1000, // 7 days
   
   /** Session expiry duration in milliseconds (30 days) for admin users */
   SESSION_EXPIRY_MS_ADMIN: 30 * 24 * 60 * 60 * 1000, // 30 days
-  
-  /** Minimum username length */
-  USERNAME_MIN_LENGTH: 3,
-  
-  /** Maximum username length */
-  USERNAME_MAX_LENGTH: 20,
   
 } as const;
 

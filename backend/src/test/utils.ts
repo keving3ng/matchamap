@@ -1,5 +1,5 @@
 import { SignJWT } from 'jose';
-import { expect, describe, beforeEach } from 'vitest';
+import { expect } from 'vitest';
 import { TEST_SCHEMA } from './schema';
 
 // Test data factories
@@ -63,34 +63,6 @@ export const mockAdminUser = {
   email: 'admin@example.com',
   displayName: 'Admin User',
   role: 'admin' as const,
-};
-
-const mockEvent = {
-  id: 1,
-  title: 'Test Event',
-  description: 'A test event',
-  date: '2024-12-01',
-  time: '19:00',
-  venue: 'Test Venue',
-  link: 'https://example.com/event',
-  location: 'Test Location',
-  price: '$10',
-  featured: false,
-  createdAt: '2024-01-01T00:00:00Z',
-  updatedAt: '2024-01-01T00:00:00Z',
-};
-
-const mockCity = {
-  id: 1,
-  name: 'Toronto',
-  key: 'toronto' as const,
-  displayName: 'Toronto, ON',
-  lat: 43.6532,
-  lng: -79.3832,
-  zoom: 11,
-  isActive: true,
-  createdAt: '2024-01-01T00:00:00Z',
-  updatedAt: '2024-01-01T00:00:00Z',
 };
 
 // JWT secret for testing (must match .dev.vars JWT_SECRET)

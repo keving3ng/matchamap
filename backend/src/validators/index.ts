@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { AUTH_CONSTANTS } from '../constants';
 
 /**
  * Validation schemas using Zod for API input validation
@@ -12,45 +11,9 @@ const emailSchema = z
   .min(5, 'Email must be at least 5 characters')
   .max(254, 'Email must be less than 254 characters');
 
-// Password validation - enhanced security requirements
-const passwordSchema = z
-  .string()
-  .min(AUTH_CONSTANTS.PASSWORD_MIN_LENGTH, `Password must be at least ${AUTH_CONSTANTS.PASSWORD_MIN_LENGTH} characters`)
-  .max(128, 'Password must be less than 128 characters')
-  .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-  .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-  .regex(/[0-9]/, 'Password must contain at least one number')
-  .regex(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?]/, 'Password must contain at least one special character')
-  .refine((password) => {
-    // Check for weak patterns
-    const weakPatterns = [
-      /(.)\1{2,}/, // Three or more consecutive identical characters
-      /123456|abcdef|qwerty|password/i, // Common weak sequences
-    ];
-    return !weakPatterns.some(pattern => pattern.test(password));
-  }, 'Password contains common weak patterns. Please choose a stronger password.');
-
-// Username validation
-const usernameSchema = z
-  .string()
-  .min(AUTH_CONSTANTS.USERNAME_MIN_LENGTH, `Username must be at least ${AUTH_CONSTANTS.USERNAME_MIN_LENGTH} characters`)
-  .max(AUTH_CONSTANTS.USERNAME_MAX_LENGTH, `Username must be less than ${AUTH_CONSTANTS.USERNAME_MAX_LENGTH} characters`)
-  .regex(/^[a-zA-Z0-9_-]+$/, 'Username can only contain letters, numbers, underscores, and hyphens');
-
-// Auth schemas
-export const registerSchema = z.object({
-  email: emailSchema,
-  username: usernameSchema,
-  password: passwordSchema,
-});
-
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Password is required'),
-});
-
-export const refreshTokenSchema = z.object({
-  refreshToken: z.string().min(1, 'Refresh token is required'),
 });
 
 // Waitlist schema

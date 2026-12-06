@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { User, LoginRequest, RegisterRequest } from '../../../shared/types'
+import type { User, LoginRequest } from '../../../shared/types'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8787'
 
@@ -12,7 +12,6 @@ interface AuthState {
 
   // Actions
   login: (credentials: LoginRequest) => Promise<void>
-  register: (data: RegisterRequest) => Promise<void>
   logout: () => void
   clearAuth: () => void
   refreshAccessToken: () => Promise<boolean>
@@ -57,37 +56,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             isLoading: false,
             error: error instanceof Error ? error.message : 'Login failed',
-          })
-          throw error
-        }
-      },
-
-      register: async (data: RegisterRequest) => {
-        set({ isLoading: true, error: null })
-        try {
-          const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
-            method: 'POST',
-            credentials: 'include', // Include cookies in request
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data),
-          })
-
-          if (!response.ok) {
-            const error = await response.json()
-            throw new Error(error.error || 'Registration failed')
-          }
-
-          await response.json()
-          set({ isLoading: false, error: null })
-
-          // After successful registration, automatically log in
-          await get().login({ email: data.email, password: data.password })
-        } catch (error) {
-          set({
-            isLoading: false,
-            error: error instanceof Error ? error.message : 'Registration failed',
           })
           throw error
         }

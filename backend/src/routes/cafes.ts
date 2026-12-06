@@ -1,5 +1,5 @@
 import { IRequest } from 'itty-router';
-import { eq, isNull, and, gte, lte, sql, like, or, inArray } from 'drizzle-orm';
+import { eq, isNull, and, sql, like, or, inArray } from 'drizzle-orm';
 import { Env } from '../types';
 import { getDb, cafes, drinks } from '../db';
 import {
@@ -37,10 +37,7 @@ export async function listCafes(request: IRequest, env: Env): Promise<Response> 
   try {
     const url = new URL(request.url);
     const city = url.searchParams.get('city'); // Optional - no default
-    const minScore = url.searchParams.get('minScore');
-    const maxPrice = url.searchParams.get('maxPrice');
     const search = url.searchParams.get('search'); // New search parameter
-    const userMinRating = url.searchParams.get('userMinRating'); // User rating filter
 
     // Validate and parse pagination parameters
     const limitParam = url.searchParams.get('limit');
@@ -82,14 +79,6 @@ export async function listCafes(request: IRequest, env: Env): Promise<Response> 
         return badRequestResponse('Invalid city parameter', request as Request, env);
       }
       conditions.push(eq(cafes.city, city));
-    }
-
-    // Add user rating filter if provided
-    if (userMinRating) {
-      const minRating = parseFloat(userMinRating);
-      if (!isNaN(minRating) && minRating >= 0 && minRating <= 10) {
-        conditions.push(gte(cafes.userRatingAvg, minRating));
-      }
     }
 
     let results: typeof cafes.$inferSelect[] = [];

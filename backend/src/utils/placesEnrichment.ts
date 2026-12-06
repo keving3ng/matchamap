@@ -3,7 +3,7 @@ import { Env } from '../types';
 /**
  * Extract place ID from various Google Maps URL formats
  */
-export function extractPlaceIdFromUrl(url: string): string | null {
+function extractPlaceIdFromUrl(url: string): string | null {
   try {
     // Format 1: /place/Name/@lat,lng with CID in URL path
     const cidMatch = url.match(/:0x([a-f0-9]+)/i);
@@ -35,110 +35,130 @@ export function extractPlaceIdFromUrl(url: string): string | null {
   }
 }
 
-export interface PlaceData {
-  name: string;
-  address: string;
-  latitude: number;
-  longitude: number;
-  hours?: string;
-  phone?: string;
-  website?: string;
+const BASE_FIELDS = [
+  'id',
+  'displayName',
+  'formattedAddress',
+  'location',
+  'currentOpeningHours',
+  'internationalPhoneNumber',
+  'websiteUri',
+];
+
+/** Fields the admin place lookup also needs (they bill at a higher Places SKU, so bulk import skips them) */
+export const LOOKUP_EXTRA_FIELDS = ['rating', 'userRatingCount', 'googleMapsUri'];
+
+/**
+ * Raw place from the Google Places API (New).
+ * https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places
+ */
+export interface GooglePlace {
+  displayName?: { text?: string };
+  formattedAddress?: string;
+  location?: { latitude?: number; longitude?: number };
+  currentOpeningHours?: { weekdayDescriptions?: string[] };
+  internationalPhoneNumber?: string;
+  websiteUri?: string;
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+}
+
+function placesApiError(status: number, statusText: string): Error {
+  if (status === 400) return new Error('Invalid Google Maps URL or place ID');
+  if (status === 403) return new Error('Google API key is invalid or disabled');
+  if (status === 404) return new Error('Place not found. Please verify the Google Maps URL.');
+  if (status === 429) return new Error('Google API rate limit exceeded. Please try again later.');
+  return new Error(`Google Places API error: ${status} ${statusText}`);
 }
 
 /**
- * Enrich cafe data by looking up Google Places information
+ * Look up a place from a Google Maps URL.
+ * Throws an Error with a user-facing message when the URL can't be resolved or the API fails.
  */
-export async function enrichCafeFromGoogleMaps(
+export async function fetchGooglePlace(
   googleMapsUrl: string,
-  env: Env
-): Promise<PlaceData | null> {
+  env: Env,
+  extraFields: string[] = []
+): Promise<GooglePlace> {
+  const placeId = extractPlaceIdFromUrl(googleMapsUrl);
+  if (!placeId) {
+    throw new Error('Could not extract place ID from URL. Please use a full Google Maps URL (not shortened link).');
+  }
+
+  const fields = [...BASE_FIELDS, ...extraFields];
+
+  // Hex CID format (0x...) has no usable place ID, so search for the place by name instead
+  if (placeId.startsWith('0x')) {
+    const nameMatch = googleMapsUrl.match(/\/place\/([^/@]+)/);
+    const placeName = nameMatch ? decodeURIComponent(nameMatch[1].replace(/\+/g, ' ')) : '';
+    if (!placeName) {
+      throw new Error('Could not extract place name from URL');
+    }
+
+    const searchResponse = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY || '',
+        'X-Goog-FieldMask': fields.map((field) => `places.${field}`).join(','),
+      },
+      body: JSON.stringify({ textQuery: placeName, maxResultCount: 1 }),
+    });
+
+    if (!searchResponse.ok) {
+      console.error('Google Places Text Search error:', {
+        status: searchResponse.status,
+        body: await searchResponse.text(),
+        placeName,
+      });
+      throw placesApiError(searchResponse.status, searchResponse.statusText);
+    }
+
+    const searchData = (await searchResponse.json()) as { places?: GooglePlace[] };
+    if (!searchData.places || searchData.places.length === 0) {
+      throw new Error('Place not found');
+    }
+    return searchData.places[0];
+  }
+
+  // Place Details API for ChIJ format IDs
+  const response = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+    headers: {
+      'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY || '',
+      'X-Goog-FieldMask': fields.join(','),
+    },
+  });
+
+  if (!response.ok) {
+    console.error('Google Places API error:', {
+      status: response.status,
+      body: await response.text(),
+      placeId,
+    });
+    throw placesApiError(response.status, response.statusText);
+  }
+
+  return (await response.json()) as GooglePlace;
+}
+
+/**
+ * Enrich cafe data by looking up Google Places information.
+ * Returns null (and logs) when the place can't be found, so bulk import can fall back to CSV data.
+ */
+export async function enrichCafeFromGoogleMaps(googleMapsUrl: string, env: Env) {
   try {
-    const placeId = extractPlaceIdFromUrl(googleMapsUrl);
-    if (!placeId) {
-      console.warn('Could not extract place ID from URL:', googleMapsUrl);
-      return null;
-    }
-
-    let data: any;
-
-    if (placeId.startsWith('0x')) {
-      // Use Text Search to find the place by name from the URL
-      const nameMatch = googleMapsUrl.match(/\/place\/([^/@]+)/);
-      const placeName = nameMatch ? decodeURIComponent(nameMatch[1].replace(/\+/g, ' ')) : '';
-
-      if (!placeName) {
-        console.warn('Could not extract place name from URL');
-        return null;
-      }
-
-      const searchUrl = 'https://places.googleapis.com/v1/places:searchText';
-      const searchResponse = await fetch(searchUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY || '',
-          'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.currentOpeningHours,places.internationalPhoneNumber,places.websiteUri',
-        },
-        body: JSON.stringify({
-          textQuery: placeName,
-          maxResultCount: 1,
-        }),
-      });
-
-      if (!searchResponse.ok) {
-        console.error('Google Places Text Search error:', await searchResponse.text());
-        return null;
-      }
-
-      const searchData: any = await searchResponse.json();
-      if (!searchData.places || searchData.places.length === 0) {
-        console.warn('Place not found');
-        return null;
-      }
-
-      data = searchData.places[0];
-    } else {
-      // Use Place Details API for ChIJ format IDs
-      const fields = [
-        'id',
-        'displayName',
-        'formattedAddress',
-        'location',
-        'currentOpeningHours',
-        'internationalPhoneNumber',
-        'websiteUri',
-      ].join(',');
-
-      const apiUrl = `https://places.googleapis.com/v1/places/${placeId}`;
-      const response = await fetch(apiUrl, {
-        headers: {
-          'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY || '',
-          'X-Goog-FieldMask': fields,
-        },
-      });
-
-      if (!response.ok) {
-        console.error('Google Places API error:', await response.text());
-        return null;
-      }
-
-      data = await response.json();
-    }
-
-    // Transform to our format
+    const place = await fetchGooglePlace(googleMapsUrl, env);
     return {
-      name: data.displayName?.text || '',
-      address: data.formattedAddress || '',
-      latitude: data.location?.latitude || 0,
-      longitude: data.location?.longitude || 0,
-      hours: data.currentOpeningHours?.weekdayDescriptions
-        ? JSON.stringify(data.currentOpeningHours.weekdayDescriptions)
+      address: place.formattedAddress || '',
+      latitude: place.location?.latitude || 0,
+      longitude: place.location?.longitude || 0,
+      hours: place.currentOpeningHours?.weekdayDescriptions
+        ? JSON.stringify(place.currentOpeningHours.weekdayDescriptions)
         : undefined,
-      phone: data.internationalPhoneNumber || undefined,
-      website: data.websiteUri || undefined,
     };
   } catch (error) {
-    console.error('Error enriching cafe from Google Maps:', error);
+    console.warn('Could not enrich cafe from Google Maps:', googleMapsUrl, error);
     return null;
   }
 }

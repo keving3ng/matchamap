@@ -10,7 +10,7 @@ import { listEvents } from './routes/events';
 import { listAllEvents, getEvent, createEvent, updateEvent, deleteEvent } from './routes/admin-events';
 import { lookupPlace } from './routes/places';
 import { bulkImportCafes, exportCafes } from './routes/import';
-import { register, login, logout, getCurrentUser, refreshToken } from './routes/auth';
+import { login, logout, getCurrentUser, refreshToken } from './routes/auth';
 import { joinWaitlist, getWaitlistAdmin } from './routes/waitlist';
 import { submitContact } from './routes/contact';
 import { trackCafeStat, trackEventClick } from './routes/stats';
@@ -68,7 +68,6 @@ router.post('/api/stats/cafe/:cafeId/:stat', publicRateLimit(), trackCafeStat);
 router.post('/api/stats/event/:eventId', publicRateLimit(), trackEventClick);
 
 // Auth endpoints (with stricter rate limiting)
-router.post('/api/auth/register', authRateLimit(), register);
 router.post('/api/auth/login', authRateLimit(), login);
 router.post('/api/auth/logout', authRateLimit(), logout);
 router.get('/api/auth/me', authRateLimit(), requireAuth(), getCurrentUser);

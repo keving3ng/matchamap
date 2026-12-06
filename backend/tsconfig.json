@@ -13,6 +13,7 @@
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
+    "noUnusedLocals": true,
     "noEmit": true
   },
   "include": ["src/**/*", "drizzle/**/*"],

@@ -30,7 +30,6 @@ backend/
 │       └── index.ts
 ├── drizzle/
 │   ├── schema.ts         # Database schema (source of truth)
-│   ├── seed.ts           # Seed script
 │   └── migrations/       # Generated SQL migrations
 ├── wrangler.toml         # Cloudflare Workers config
 ├── drizzle.config.ts     # Drizzle Kit config

@@ -1,5 +1,4 @@
 import { SignJWT, jwtVerify } from 'jose';
-import { AUTH_CONSTANTS } from '../constants';
 
 /**
  * Authentication utilities for password hashing and JWT management
@@ -14,47 +13,6 @@ const KEY_LENGTH = 32;
 const HASH_ALGORITHM = 'SHA-256';
 const SALT_LENGTH = 16;
 const SESSION_TOKEN_LENGTH = 32;
-
-/**
- * Hash a password using PBKDF2
- */
-export async function hashPassword(password: string): Promise<string> {
-  // Generate a random salt
-  const salt = crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
-
-  // Encode the password
-  const passwordBuffer = new TextEncoder().encode(password);
-
-  // Import the password as a key
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    passwordBuffer,
-    'PBKDF2',
-    false,
-    ['deriveBits']
-  );
-
-  // Derive bits using PBKDF2
-  const hashBuffer = await crypto.subtle.deriveBits(
-    {
-      name: 'PBKDF2',
-      salt: salt,
-      iterations: ITERATIONS,
-      hash: HASH_ALGORITHM,
-    },
-    keyMaterial,
-    KEY_LENGTH * 8
-  );
-
-  // Combine salt and hash
-  const hashArray = new Uint8Array(hashBuffer);
-  const combined = new Uint8Array(salt.length + hashArray.length);
-  combined.set(salt);
-  combined.set(hashArray, salt.length);
-
-  // Return as base64
-  return btoa(String.fromCharCode(...combined));
-}
 
 /**
  * Verify a password against a hash
