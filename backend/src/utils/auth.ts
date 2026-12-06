@@ -13,9 +13,6 @@ const ITERATIONS = 100000;
 const KEY_LENGTH = 32;
 const HASH_ALGORITHM = 'SHA-256';
 const SALT_LENGTH = 16;
-const PASSWORD_MAX_LENGTH = 128;
-const EMAIL_MAX_LENGTH = 255;
-const USERNAME_MAX_LENGTH = 30;
 const SESSION_TOKEN_LENGTH = 32;
 
 /**
@@ -109,82 +106,6 @@ export async function verifyPassword(password: string, hashedPassword: string): 
     console.error('Password verification error:', error);
     return false;
   }
-}
-
-/**
- * Password validation rules
- * Enhanced security requirements following OWASP guidelines
- */
-export function validatePassword(password: string): { valid: boolean; error?: string } {
-  if (password.length < AUTH_CONSTANTS.PASSWORD_MIN_LENGTH) {
-    return { valid: false, error: `Password must be at least ${AUTH_CONSTANTS.PASSWORD_MIN_LENGTH} characters long` };
-  }
-
-  if (password.length > PASSWORD_MAX_LENGTH) {
-    return { valid: false, error: `Password must be less than ${PASSWORD_MAX_LENGTH} characters` };
-  }
-
-  // Check for at least one lowercase letter
-  if (!/[a-z]/.test(password)) {
-    return { valid: false, error: 'Password must contain at least one lowercase letter' };
-  }
-
-  // Check for at least one uppercase letter
-  if (!/[A-Z]/.test(password)) {
-    return { valid: false, error: 'Password must contain at least one uppercase letter' };
-  }
-
-  // Check for at least one number
-  if (!/\d/.test(password)) {
-    return { valid: false, error: 'Password must contain at least one number' };
-  }
-
-  // Check for at least one special character
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?]/.test(password)) {
-    return { valid: false, error: 'Password must contain at least one special character (!@#$%^&*()_+-=[]{};\'"\\|,.<>?)' };
-  }
-
-  // Check for common weak patterns
-  const weakPatterns = [
-    /(.)\1{2,}/, // Three or more consecutive identical characters
-    /123456|abcdef|qwerty|password/i, // Common weak sequences
-  ];
-
-  for (const pattern of weakPatterns) {
-    if (pattern.test(password)) {
-      return { valid: false, error: 'Password contains common weak patterns. Please choose a stronger password.' };
-    }
-  }
-
-  return { valid: true };
-}
-
-/**
- * Email validation
- */
-export function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email) && email.length <= EMAIL_MAX_LENGTH;
-}
-
-/**
- * Username validation
- */
-export function validateUsername(username: string): { valid: boolean; error?: string } {
-  if (username.length < AUTH_CONSTANTS.USERNAME_MIN_LENGTH) {
-    return { valid: false, error: `Username must be at least ${AUTH_CONSTANTS.USERNAME_MIN_LENGTH} characters long` };
-  }
-
-  if (username.length > USERNAME_MAX_LENGTH) {
-    return { valid: false, error: `Username must be less than ${USERNAME_MAX_LENGTH} characters` };
-  }
-
-  // Allow alphanumeric, underscores, and hyphens
-  if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-    return { valid: false, error: 'Username can only contain letters, numbers, underscores, and hyphens' };
-  }
-
-  return { valid: true };
 }
 
 // JWT token management

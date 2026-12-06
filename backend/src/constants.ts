@@ -12,12 +12,6 @@ export const AUTH_CONSTANTS = {
   /** Minimum password length for user registration and validation */
   PASSWORD_MIN_LENGTH: 12,
   
-  /** Access token expiry duration (1 hour) */
-  ACCESS_TOKEN_EXPIRY: 3600, // 1 hour in seconds
-  
-  /** Refresh token expiry duration (7 days) */
-  REFRESH_TOKEN_EXPIRY: 604800, // 7 days in seconds
-  
   /** Session expiry duration in milliseconds (7 days) for regular users */
   SESSION_EXPIRY_MS: 7 * 24 * 60 * 60 * 1000, // 7 days
   
@@ -30,14 +24,6 @@ export const AUTH_CONSTANTS = {
   /** Maximum username length */
   USERNAME_MAX_LENGTH: 20,
   
-  /** Minimum display name length */
-  DISPLAY_NAME_MIN_LENGTH: 1,
-  
-  /** Maximum display name length */
-  DISPLAY_NAME_MAX_LENGTH: 50,
-  
-  /** Maximum bio length */
-  BIO_MAX_LENGTH: 500,
 } as const;
 
 /**
@@ -58,9 +44,6 @@ export const RATE_LIMIT_CONSTANTS = {
   
   /** Maximum requests per minute for public read endpoints */
   PUBLIC_MAX_REQUESTS: 500,
-  
-  /** Maximum requests per minute for strict/sensitive operations */
-  STRICT_MAX_REQUESTS: 10,
   
   /** User agent string slice length for rate limiting keys */
   USER_AGENT_SLICE_LENGTH: 50,
@@ -96,11 +79,8 @@ export const HTTP_STATUS = {
   
   /** Server error responses */
   INTERNAL_SERVER_ERROR: 500,
-  NOT_IMPLEMENTED: 501,
   SERVICE_UNAVAILABLE: 503,
   
-  /** Redirection responses */
-  MOVED_PERMANENTLY: 301,
 } as const;
 
 /**
@@ -113,23 +93,11 @@ export const PAGINATION_CONSTANTS = {
   /** Maximum limit for admin events */
   ADMIN_EVENTS_MAX_LIMIT: 200,
   
-  /** Default limit for admin feed */
-  ADMIN_FEED_DEFAULT_LIMIT: 50,
-  
-  /** Maximum limit for admin feed */
-  ADMIN_FEED_MAX_LIMIT: 200,
-  
   /** Default limit for public events */
   EVENTS_DEFAULT_LIMIT: 50,
   
   /** Maximum limit for public events */
   EVENTS_MAX_LIMIT: 100,
-  
-  /** Default limit for public feed */
-  FEED_DEFAULT_LIMIT: 20,
-  
-  /** Maximum limit for public feed */
-  FEED_MAX_LIMIT: 100,
   
   /** Default limit for cafes */
   CAFES_DEFAULT_LIMIT: 500,
@@ -177,13 +145,13 @@ export const APP_CONSTANTS = {
  * Note: These reference AUTH_CONSTANTS values where possible for consistency
  */
 export const JWT_EXPIRY = {
-  /** Access token expiry (1 hour) for regular users - matches AUTH_CONSTANTS.ACCESS_TOKEN_EXPIRY */
+  /** Access token expiry (1 hour) for regular users */
   ACCESS_TOKEN: '1h',
 
   /** Access token expiry (24 hours) for admin users */
   ACCESS_TOKEN_ADMIN: '24h',
 
-  /** Refresh token expiry (7 days) for regular users - matches AUTH_CONSTANTS.REFRESH_TOKEN_EXPIRY */
+  /** Refresh token expiry (7 days) for regular users */
   REFRESH_TOKEN: '7d',
 
   /** Refresh token expiry (30 days) for admin users - matches AUTH_CONSTANTS.SESSION_EXPIRY_MS_ADMIN duration */

@@ -5,7 +5,7 @@
 /**
  * Detects if the user is on an iOS device
  */
-export const isIOS = (): boolean => {
+const isIOS = (): boolean => {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream
 }
 
@@ -30,11 +30,4 @@ export const getMapsUrl = (address: string, googleMapsUrl?: string): string => {
 
   // Use custom Google Maps URL if provided, otherwise generate one
   return googleMapsUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
-}
-
-/**
- * Gets user-friendly text for the maps provider being used
- */
-export const getMapsProviderName = (): string => {
-  return isIOS() ? 'Maps' : 'Google Maps'
 }

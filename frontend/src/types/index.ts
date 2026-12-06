@@ -1,24 +1,4 @@
-// Enums for tight type safety
-export enum City {
-  TORONTO = 'toronto',
-  MONTREAL = 'montreal',
-  TOKYO = 'tokyo',
-}
 
-export enum PriceRange {
-  BUDGET = '$',
-  MODERATE = '$$',
-  EXPENSIVE = '$$$',
-}
-
-export enum DrinkType {
-  MATCHA_LATTE = 'matcha_latte',
-  ICED_MATCHA_LATTE = 'iced_matcha_latte',
-  CEREMONIAL_MATCHA = 'ceremonial_matcha',
-  MATCHA_ESPRESSO = 'matcha_espresso',
-  MATCHA_SOFT_SERVE = 'matcha_soft_serve',
-  OTHER = 'other',
-}
 
 export interface DrinkItem {
   id: number
@@ -34,8 +14,6 @@ export interface DrinkItem {
   updatedAt?: string
 }
 
-// Re-export ReviewSnippet from shared types (must be before Cafe interface)
-export type { ReviewSnippet } from '../../../shared/types'
 import type { ReviewSnippet as ReviewSnippetType } from '../../../shared/types'
 
 export interface Cafe {
@@ -82,14 +60,11 @@ export interface Cafe {
   deletedAt?: string | null
 }
 
-// Re-export distance types for convenience
-export type { DistanceResult, Coordinates } from '../utils/distance'
 
 // Extended cafe with dynamic distance calculation
 export interface CafeWithDistance extends Cafe {
   distanceInfo: import('../utils/distance').DistanceResult | null
 }
-
 
 export interface EventItem {
   id: number
@@ -107,14 +82,6 @@ export interface EventItem {
   createdAt?: string
   updatedAt?: string
 }
-
-export interface CafeData {
-  cafes: Cafe[]
-  events: EventItem[]
-  last_updated: string
-}
-
-export type ViewType = 'map' | 'list' | 'detail' | 'passport' | 'events'
 
 // Component Props Types
 export interface MapViewProps {
@@ -138,7 +105,6 @@ export interface DetailViewProps {
   visitedLocations: number[]
   onToggleVisited: (id: number) => void
 }
-
 
 export interface PassportViewProps {
   cafes: Cafe[]

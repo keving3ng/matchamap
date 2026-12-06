@@ -65,7 +65,7 @@ export const mockAdminUser = {
   role: 'admin' as const,
 };
 
-export const mockEvent = {
+const mockEvent = {
   id: 1,
   title: 'Test Event',
   description: 'A test event',
@@ -80,7 +80,7 @@ export const mockEvent = {
   updatedAt: '2024-01-01T00:00:00Z',
 };
 
-export const mockCity = {
+const mockCity = {
   id: 1,
   name: 'Toronto',
   key: 'toronto' as const,
@@ -140,27 +140,9 @@ export function createAuthenticatedRequest(
   });
 }
 
-// Helper to create multipart form requests
-export function createMultipartRequest(
-  url: string,
-  formData: FormData,
-  token?: string
-): Request {
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Cookie'] = `access_token=${token}`;
-  }
-
-  return new Request(`https://api.matchamap.com${url}`, {
-    method: 'POST',
-    headers,
-    body: formData,
-  });
-}
-
 // Database test helpers
 
-export async function initTestDatabase(env: any) {
+async function initTestDatabase(env: any) {
   // Check if database is already initialized by checking for users table
   try {
     const result = await env.DB.prepare('SELECT name FROM sqlite_master WHERE type="table" AND name="users"').first();
@@ -265,98 +247,10 @@ export async function seedTestData(env: any) {
   ).run();
 }
 
-// Helper function to insert a test cafe with proper column names
-export async function insertTestCafe(env: any, cafe: Partial<typeof mockCafe> = {}) {
-  const cafeData = { ...mockCafe, ...cafe };
-
-  const result = await env.DB.prepare(`
-    INSERT INTO cafes (
-      name, slug, link, address, latitude, longitude, city,
-      ambiance_score, charge_for_alt_milk, quick_note, review,
-      source, hours, instagram, instagram_post_link, tiktok_post_link,
-      images, deleted_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    cafeData.name,
-    cafeData.slug,
-    cafeData.link,
-    cafeData.address,
-    cafeData.latitude,
-    cafeData.longitude,
-    cafeData.city,
-    cafeData.ambianceScore,
-    cafeData.chargeForAltMilk,
-    cafeData.quickNote,
-    cafeData.review,
-    cafeData.source,
-    cafeData.hours,
-    cafeData.instagram,
-    cafeData.instagramPostLink,
-    cafeData.tiktokPostLink,
-    cafeData.images,
-    cafeData.deletedAt
-  ).run();
-
-  return result.meta.last_row_id;
-}
-
-// Helper function to insert a test drink with proper column names
-export async function insertTestDrink(env: any, cafeId: number, drink: Partial<typeof mockDrink> = {}) {
-  const drinkData = { ...mockDrink, ...drink };
-
-  const result = await env.DB.prepare(`
-    INSERT INTO drinks (
-      cafe_id, name, score, price_amount, price_currency,
-      grams_used, is_default, notes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    cafeId,
-    drinkData.name,
-    drinkData.score,
-    drinkData.priceAmount,
-    drinkData.priceCurrency,
-    drinkData.gramsUsed,
-    drinkData.isDefault ? 1 : 0,
-    drinkData.notes
-  ).run();
-
-  return result.meta.last_row_id;
-}
-
-// Helper function to insert a test event with proper column names
-export async function insertTestEvent(env: any, event: Partial<typeof mockEvent> = {}) {
-  const eventData = { ...mockEvent, ...event };
-
-  const result = await env.DB.prepare(`
-    INSERT INTO events (
-      title, description, date, time, venue, location, link,
-      price, featured, published
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    eventData.title,
-    eventData.description,
-    eventData.date,
-    eventData.time,
-    eventData.venue,
-    eventData.location,
-    eventData.link,
-    eventData.price || null,
-    eventData.featured ? 1 : 0,
-    1 // published defaults to true
-  ).run();
-
-  return result.meta.last_row_id;
-}
-
 // Response assertion helpers
 export function expectJsonResponse(response: Response, expectedStatus: number = 200) {
   expect(response.status).toBe(expectedStatus);
   expect(response.headers.get('content-type')).toContain('application/json');
-}
-
-export async function getJsonResponseData(response: Response): Promise<any> {
-  expectJsonResponse(response);
-  return await response.json() as any;
 }
 
 export async function expectErrorResponse(response: Response, expectedStatus: number, expectedMessage?: string): Promise<any> {
@@ -370,30 +264,4 @@ export async function expectErrorResponse(response: Response, expectedStatus: nu
   }
 
   return await response.json() as any;
-}
-
-// Common test patterns
-export function describeRouteTests(routeName: string, tests: () => void) {
-  // Placeholder for common test patterns - using vitest describe directly in tests
-}
-
-// Rate limiting test helpers
-export async function testRateLimit(
-  createRequest: () => Request,
-  worker: any,
-  env: any,
-  maxRequests: number = 100
-) {
-  const requests = Array.from({ length: maxRequests + 1 }, createRequest);
-  const responses = await Promise.all(
-    requests.map(async (request) => {
-      return worker.fetch(request, env);
-    })
-  );
-
-  // First maxRequests should succeed, last one should be rate limited
-  for (let i = 0; i < maxRequests; i++) {
-    expect(responses[i].status).not.toBe(429);
-  }
-  expect(responses[maxRequests].status).toBe(429);
 }

@@ -34,7 +34,7 @@ export interface CsvDrink {
   notes?: string | null
 }
 
-export interface ParseResult {
+interface ParseResult {
   cafes: CsvCafe[]
   errors: string[]
 }

@@ -2,7 +2,7 @@
  * Format hours data from Google Maps API for compact display
  */
 
-export interface HoursData {
+interface HoursData {
   todayHours: string | null
   allHours: string[]
 }

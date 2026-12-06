@@ -251,31 +251,3 @@ export function initWebVitals(): void {
     console.log('[Web Vitals] Tracking initialized')
   }
 }
-
-/**
- * Get current Web Vitals from sessionStorage
- * Useful for debugging or displaying in admin panel
- */
-export function getWebVitals(): Array<{
-  name: string
-  value: number
-  rating: string
-  timestamp: number
-}> {
-  try {
-    return JSON.parse(sessionStorage.getItem('webVitals') || '[]')
-  } catch {
-    return []
-  }
-}
-
-/**
- * Clear stored Web Vitals
- */
-export function clearWebVitals(): void {
-  try {
-    sessionStorage.removeItem('webVitals')
-  } catch {
-    // Silently fail
-  }
-}

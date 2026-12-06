@@ -5,7 +5,7 @@
  * in admin UI components like the missing fields indicator.
  */
 
-export interface OptionalCafeField {
+interface OptionalCafeField {
   key: string
   label: string
 }

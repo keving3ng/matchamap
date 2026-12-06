@@ -110,38 +110,8 @@ export function detectWaitlistFraud(
 }
 
 /**
- * Check for rate limiting violations per IP
- * This would require additional database queries to implement fully
- * For now, this is a placeholder for future enhancement
- */
-export function checkRateLimitViolation(
-  ip: string,
-  recentSignupsFromIP: number
-): { violated: boolean; reason?: string } {
-  // Conservative threshold: max 5 signups per hour from same IP
-  const MAX_SIGNUPS_PER_HOUR = 5
-  
-  if (recentSignupsFromIP >= MAX_SIGNUPS_PER_HOUR) {
-    return {
-      violated: true,
-      reason: `Rate limit exceeded: ${recentSignupsFromIP} signups from IP in last hour`
-    }
-  }
-  
-  return { violated: false }
-}
-
-/**
  * Formats fraud reasons for database storage
  */
 export function formatFraudReasons(reasons: string[]): string {
   return reasons.join(', ')
-}
-
-/**
- * Parses fraud reasons from database storage
- */
-export function parseFraudReasons(reasonsString: string | null): string[] {
-  if (!reasonsString) return []
-  return reasonsString.split(', ').filter(r => r.trim().length > 0)
 }

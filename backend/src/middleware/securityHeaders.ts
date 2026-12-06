@@ -8,7 +8,7 @@ import { SECURITY_CONSTANTS } from '../constants';
  * common web vulnerabilities.
  */
 
-export interface SecurityHeadersOptions {
+interface SecurityHeadersOptions {
   /**
    * Content-Security-Policy directives
    * Default: Strict policy for API endpoints
@@ -75,27 +75,4 @@ export function getSecurityHeaders(
   }
 
   return headers;
-}
-
-/**
- * Apply security headers to a response
- */
-export function applySecurityHeaders(
-  response: Response,
-  env: Env,
-  options?: SecurityHeadersOptions
-): Response {
-  const headers = getSecurityHeaders(env, options);
-
-  // Create new response with existing headers + security headers
-  const newHeaders = new Headers(response.headers);
-  Object.entries(headers).forEach(([key, value]) => {
-    newHeaders.set(key, value);
-  });
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: newHeaders,
-  });
 }

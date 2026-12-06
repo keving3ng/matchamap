@@ -123,26 +123,10 @@ class AnalyticsBatcher {
 const batcher = new AnalyticsBatcher()
 
 /**
- * Track analytics event (batched)
- *
- * @param type - Event type (e.g., 'cafe_view', 'cafe_directions')
- * @param data - Event data
- *
- * @example
- * ```ts
- * batchedTrack('cafe_view', { cafeId: 123, userId: 456 })
- * batchedTrack('cafe_directions', { cafeId: 123 })
- * ```
- */
-export function batchedTrack(type: string, data: Record<string, unknown> = {}): void {
-  batcher.track(type, data)
-}
-
-/**
  * Flush batched events immediately
  * Call this on page unload to ensure events are sent
  */
-export function flushAnalytics(): void {
+function flushAnalytics(): void {
   batcher.flushNow()
 }
 

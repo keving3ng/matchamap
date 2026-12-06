@@ -10,7 +10,7 @@ interface AdminWrapperProps {
   children: React.ReactNode
 }
 
-export const ADMIN_BANNER_HEIGHT = 44 // Fixed height in pixels
+const ADMIN_BANNER_HEIGHT = 44 // Fixed height in pixels
 
 export const AdminWrapper: React.FC<AdminWrapperProps> = ({ children }) => {
   const { adminModeActive, environment, setEnvironment, setFeatureOverride, featureOverrides } = useAdminStore()
@@ -20,7 +20,6 @@ export const AdminWrapper: React.FC<AdminWrapperProps> = ({ children }) => {
 
   // Show banner if in dev mode with admin mode active, or if authenticated as admin
   const showBanner = (currentEnv === 'dev' && adminModeActive) || (isAuthenticated && user?.role === 'admin')
-
 
   // Only show wrapper in actual dev environment (not simulated prod mode)
   if (!showBanner) {

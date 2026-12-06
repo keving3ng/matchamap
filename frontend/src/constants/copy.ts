@@ -184,7 +184,6 @@ export const COPY = {
     },
   },
 
-
   // Events View
   events: {
     title: 'Events',
@@ -1240,6 +1239,3 @@ export const COPY = {
     retry: 'Retry',
   },
 } as const
-
-// Type helper to ensure type safety when accessing COPY
-export type CopyKeys = typeof COPY

@@ -11,43 +11,13 @@
  */
 
 import { vi } from 'vitest'
-import type { User, Cafe, CityWithCount } from '../../../shared/types'
 import type { StateStorage } from 'zustand/middleware'
-
-// ==================== Feature Flag Mocking ====================
-
-/**
- * Mock a feature flag value for testing
- * @param flag - The feature flag key (e.g., 'ENABLE_USER_ACCOUNTS')
- * @param value - The value to set (true/false)
- *
- * @example
- * mockFeatureFlag('ENABLE_USER_ACCOUNTS', true)
- * // Now all code will see ENABLE_USER_ACCOUNTS as enabled
- */
-export function mockFeatureFlag(flag: string, value: boolean) {
-  // Set up the feature config structure that matches the YAML format
-  if (!globalThis.__TEST_FEATURE_FLAGS__) {
-    globalThis.__TEST_FEATURE_FLAGS__ = {}
-  }
-  globalThis.__TEST_FEATURE_FLAGS__[flag] = {
-    dev: value,
-    prod: value,
-  }
-}
 
 /**
  * Reset all mocked feature flags
  */
 export function resetFeatureFlags() {
   globalThis.__TEST_FEATURE_FLAGS__ = {}
-}
-
-/**
- * Get mocked feature flags
- */
-export function getFeatureFlags() {
-  return globalThis.__TEST_FEATURE_FLAGS__ || {}
 }
 
 // ==================== Storage Mocking ====================
@@ -63,7 +33,7 @@ export function getFeatureFlags() {
  * storage.setItem('key', 'value')
  * expect(storage.getItem('key')).toBe('value')
  */
-export function mockStorage(): StateStorage & {
+function mockStorage(): StateStorage & {
   store: Record<string, string>
   reset: () => void
   clear: () => void
@@ -267,101 +237,6 @@ export const mockApi = {
   },
 }
 
-// ==================== Data Factories ====================
-
-/**
- * Create a mock user for testing
- *
- * @example
- * const user = createMockUser({ username: 'testuser' })
- */
-export function createMockUser(overrides?: Partial<User>): User {
-  return {
-    id: 1,
-    email: 'test@example.com',
-    username: 'testuser',
-    role: 'user',
-    lastActiveAt: null,
-    isEmailVerified: true,
-    createdAt: '2023-01-01T00:00:00Z',
-    updatedAt: '2023-01-01T00:00:00Z',
-    ...overrides,
-  }
-}
-
-/**
- * Create a mock admin user for testing
- */
-export function createMockAdmin(overrides?: Partial<User>): User {
-  return createMockUser({
-    username: 'admin',
-    email: 'admin@example.com',
-    role: 'admin',
-    ...overrides,
-  })
-}
-
-/**
- * Create a mock cafe for testing
- *
- * @example
- * const cafe = createMockCafe({ name: 'Test Cafe' })
- */
-export function createMockCafe(overrides?: Partial<Cafe>): Cafe {
-  return {
-    id: 1,
-    name: 'Test Cafe',
-    slug: 'test-cafe',
-    address: '123 Test St',
-    city: 'toronto',
-    latitude: 43.6532,
-    longitude: -79.3832,
-    googleMapsUrl: 'https://maps.google.com/?q=test',
-    hours: 'Mon-Fri 9am-5pm',
-    hasWifi: true,
-    matchaScore: 8.5,
-    latteScore: 7.5,
-    description: 'A test cafe',
-    neighbourhood: 'Downtown',
-    instagramHandle: '@testcafe',
-    website: 'https://testcafe.com',
-    status: 'active',
-    createdAt: '2023-01-01T00:00:00Z',
-    updatedAt: '2023-01-01T00:00:00Z',
-    ...overrides,
-  } as Cafe
-}
-
-/**
- * Create multiple mock cafes
- *
- * @example
- * const cafes = createMockCafes(5) // Creates 5 cafes with IDs 1-5
- */
-export function createMockCafes(count: number): Cafe[] {
-  return Array.from({ length: count }, (_, i) =>
-    createMockCafe({
-      id: i + 1,
-      name: `Test Cafe ${i + 1}`,
-      slug: `test-cafe-${i + 1}`,
-    })
-  )
-}
-
-/**
- * Create a mock city with count for testing
- *
- * @example
- * const city = createMockCity({ city: 'montreal', cafe_count: 10 })
- */
-export function createMockCity(overrides?: Partial<CityWithCount>): CityWithCount {
-  return {
-    city: 'toronto',
-    cafe_count: 5,
-    ...overrides,
-  }
-}
-
 /**
  * Create mock GeolocationCoordinates for testing
  */
@@ -394,22 +269,6 @@ export function createMockLocationError(
     POSITION_UNAVAILABLE: 2,
     TIMEOUT: 3,
   } as GeolocationPositionError
-}
-
-// ==================== Store Utilities ====================
-
-/**
- * Reset a Zustand store to initial state
- * Useful for cleaning up between tests
- *
- * @example
- * resetStore(useAuthStore, { user: null, isAuthenticated: false })
- */
-export function resetStore<T>(
-  store: { setState: (state: Partial<T>) => void; getState: () => T },
-  initialState: Partial<T>
-) {
-  store.setState(initialState)
 }
 
 // ==================== TypeScript Augmentation ====================

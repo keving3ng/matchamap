@@ -1,26 +1,22 @@
 // Device detection utilities for better mobile geolocation handling
 
-export const isIOS = (): boolean => {
+const isIOS = (): boolean => {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream
 }
 
-export const isIOSSafari = (): boolean => {
+const isIOSSafari = (): boolean => {
   return isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)
 }
 
-export const isAndroid = (): boolean => {
+const isAndroid = (): boolean => {
   return /Android/.test(navigator.userAgent)
 }
 
-export const isMobile = (): boolean => {
+const isMobile = (): boolean => {
   return isIOS() || isAndroid() || /Mobile|Tablet/.test(navigator.userAgent)
 }
 
-export const isStandalone = (): boolean => {
-  return window.matchMedia('(display-mode: standalone)').matches || (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-}
-
-export const isSecureContext = (): boolean => {
+const isSecureContext = (): boolean => {
   return window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost'
 }
 

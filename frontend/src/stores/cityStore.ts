@@ -5,7 +5,7 @@ import { CityKey } from '../../../shared/types'
 
 export type { CityKey }
 
-export interface City {
+interface City {
   key: CityKey
   name: string
   shortCode: string

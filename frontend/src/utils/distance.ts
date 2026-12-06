@@ -41,7 +41,7 @@ export const calculateHaversineDistance = (
 /**
  * Calculate comprehensive distance information between two coordinates
  */
-export const getDistanceInfo = (
+const getDistanceInfo = (
   userLocation: Coordinates,
   targetLocation: Coordinates
 ): DistanceResult => {
@@ -121,30 +121,4 @@ export const calculateCafeDistances = <T extends { lat?: number; lng?: number; l
       distanceInfo,
     }
   })
-}
-
-/**
- * Sort cafes by distance from user location
- */
-export const sortCafesByDistance = <T extends { distanceInfo: DistanceResult | null }>(
-  cafes: T[]
-): T[] => {
-  return [...cafes].sort((a, b) => {
-    // Cafes without distance info go to the end
-    if (!a.distanceInfo && !b.distanceInfo) return 0
-    if (!a.distanceInfo) return 1
-    if (!b.distanceInfo) return -1
-
-    return a.distanceInfo.kilometers - b.distanceInfo.kilometers
-  })
-}
-
-/**
- * Find the nearest cafe to user location
- */
-export const findNearestCafe = <T extends { distanceInfo: DistanceResult | null }>(
-  cafes: T[]
-): T | null => {
-  const sortedCafes = sortCafesByDistance(cafes)
-  return sortedCafes.length > 0 && sortedCafes[0].distanceInfo ? sortedCafes[0] : null
 }

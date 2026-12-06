@@ -1,6 +1,6 @@
 import type { CsvCafe } from './csvParser'
 
-export interface JsonParseResult {
+interface JsonParseResult {
   cafes: CsvCafe[]
   errors: string[]
 }

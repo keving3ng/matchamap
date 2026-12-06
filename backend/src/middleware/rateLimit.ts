@@ -110,6 +110,3 @@ export const writeRateLimit = () => rateLimit(RATE_LIMIT_CONSTANTS.WRITE_MAX_REQ
 
 // Generous rate limit for public read endpoints
 export const publicRateLimit = () => rateLimit(RATE_LIMIT_CONSTANTS.PUBLIC_MAX_REQUESTS, RATE_LIMIT_CONSTANTS.WINDOW_MS);
-
-// Very strict for sensitive operations
-export const strictRateLimit = () => rateLimit(RATE_LIMIT_CONSTANTS.STRICT_MAX_REQUESTS, RATE_LIMIT_CONSTANTS.WINDOW_MS);

@@ -9,7 +9,7 @@
  * @param plural The plural form of the word (optional, defaults to singular + 's')
  * @returns The appropriate form of the word
  */
-export function pluralize(count: number, singular: string, plural?: string): string {
+function pluralize(count: number, singular: string, plural?: string): string {
   if (count === 1) {
     return singular
   }

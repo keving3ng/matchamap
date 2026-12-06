@@ -1,6 +1,6 @@
 import type { Cafe } from '../types'
 
-export interface MarkerState {
+interface MarkerState {
   isSelected: boolean
   isVisited: boolean
   hasUpcomingEvent?: boolean

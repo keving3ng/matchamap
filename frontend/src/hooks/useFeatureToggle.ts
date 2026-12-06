@@ -43,33 +43,6 @@ export const useFeatureToggle = (featureName: FeatureKey): boolean => {
 }
 
 /**
- * Utility function to check feature toggle without React hook
- * Useful for non-component contexts
- */
-export const isFeatureEnabled = (featureName: FeatureKey): boolean => {
-  const env = getEnvironment()
-  const feature = featureConfig[featureName]
-
-  if (!feature) {
-    console.warn(`Feature "${featureName}" not found in feature config`)
-    return false
-  }
-
-  return feature[env] ?? false
-}
-
-/**
- * Get all enabled features for the current environment
- * Useful for debugging or admin panels
- */
-export const getEnabledFeatures = (): FeatureKey[] => {
-  const env = getEnvironment()
-  return Object.entries(featureConfig)
-    .filter(([_, config]) => config[env])
-    .map(([key, _]) => key as FeatureKey)
-}
-
-/**
  * Get current environment
  */
 export const getCurrentEnvironment = (): Environment => {
