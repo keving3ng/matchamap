@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { CafeManagementPage } from '../CafeManagementPage'
 import { useDataStore } from '../../../stores/dataStore'
 import type { Cafe } from '../../../types'
+import { api } from '../../../utils/api'
 
 // Mock the data store
 vi.mock('../../../stores/dataStore')
@@ -59,7 +60,7 @@ const mockCafeIncomplete: Cafe = {
   id: 2,
   name: 'Incomplete Cafe',
   quickNote: 'Missing some fields',
-  city: 'toronto',
+  city: 'montreal',
   address: null,
   latitude: 43.6532,
   longitude: -79.3832,
@@ -77,214 +78,93 @@ const mockCafeIncomplete: Cafe = {
   updatedAt: '2023-01-01T00:00:00Z'
 }
 
+const mockStore = (allCafes: Cafe[], isLoading = false) =>
+  mockUseDataStore.mockReturnValue({
+    allCafes,
+    fetchCafes: vi.fn(),
+    isLoading,
+  } as unknown as ReturnType<typeof useDataStore>)
+
+const MISSING_TOOLTIP = /optional field.*missing/
+
 describe('CafeManagementPage', () => {
   beforeEach(() => {
-    mockUseDataStore.mockReturnValue({
-      allCafes: [mockCafeComplete, mockCafeIncomplete],
-      fetchCafes: vi.fn(),
-      isLoading: false,
-      // Add other required store properties with default values
-      cafes: [],
-      cafesFetched: true,
-      selectedCafe: null,
-      feedItems: [],
-      feedFetched: false,
-      events: [],
-      eventsFetched: false,
-      drinks: [],
-      drinksFetched: false,
-      fetchFeed: vi.fn(),
-      fetchEvents: vi.fn(),
-      fetchDrinks: vi.fn(),
-      selectCafe: vi.fn(),
-      clearSelectedCafe: vi.fn(),
+    vi.clearAllMocks()
+    mockStore([mockCafeComplete, mockCafeIncomplete])
+  })
+
+  it('flags only cafes with missing optional fields (0 / false count as present)', () => {
+    mockStore([
+      { ...mockCafeComplete, id: 1, name: 'Zero Ambiance', ambianceScore: 0, chargeForAltMilk: false },
+      mockCafeIncomplete,
+    ])
+    render(<CafeManagementPage />)
+    expect(screen.getAllByTestId('lucide-info')).toHaveLength(1)
+  })
+
+  it('missing-fields tooltip opens on tap and closes on outside click', async () => {
+    const user = userEvent.setup()
+    render(<CafeManagementPage />)
+
+    await user.click(screen.getByTestId('lucide-info'))
+    expect(screen.getByText(MISSING_TOOLTIP)).toBeInTheDocument()
+
+    await user.click(document.body)
+    await waitFor(() => {
+      expect(screen.queryByText(MISSING_TOOLTIP)).not.toBeInTheDocument()
     })
   })
 
-  describe('MissingFieldsIndicator', () => {
-    it('renders nothing when all fields are present', () => {
-      render(<CafeManagementPage />)
-      
-      // Should not find any missing fields indicators for the complete cafe
-      const completeCafeRow = screen.getByText('Complete Cafe').closest('.bg-white')
-      expect(completeCafeRow).toBeInTheDocument()
-      
-      // The complete cafe shouldn't have a missing fields indicator
-      const infoIcons = screen.getAllByTestId('lucide-info')
-      expect(infoIcons).toHaveLength(1) // Only the incomplete cafe should have one
-    })
+  it.each([
+    { search: 'great', city: 'all', visible: ['Complete Cafe'] }, // matches quickNote
+    { search: '', city: 'montreal', visible: ['Incomplete Cafe'] },
+    { search: '', city: 'all', visible: ['Complete Cafe', 'Incomplete Cafe'] },
+  ])('filters by search=$search city=$city', async ({ search, city, visible }) => {
+    const user = userEvent.setup()
+    render(<CafeManagementPage />)
 
-    it('shows indicator when fields are missing', () => {
-      render(<CafeManagementPage />)
-      
-      // Should find missing fields indicator for the incomplete cafe
-      const incompleteCafeRow = screen.getByText('Incomplete Cafe').closest('.bg-white')
-      expect(incompleteCafeRow).toBeInTheDocument()
-      
-      const infoIcon = screen.getByTestId('lucide-info')
-      expect(infoIcon).toBeInTheDocument()
-    })
+    if (search) await user.type(screen.getByPlaceholderText('Search cafes by name or city...'), search)
+    await user.selectOptions(screen.getByDisplayValue('All Cities'), city)
 
-    it('shows tooltip on hover', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const infoIcon = screen.getByTestId('lucide-info')
-      await user.hover(infoIcon)
-      
-      await waitFor(() => {
-        expect(screen.getByText(/optional field.*missing/)).toBeInTheDocument()
-        expect(screen.getByText(/Missing:/)).toBeInTheDocument()
-      })
-    })
-
-    it('toggles tooltip on click for mobile', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-
-      const infoIcon = screen.getByTestId('lucide-info')
-
-      // Click to show tooltip
-      await user.click(infoIcon)
-      await waitFor(() => {
-        expect(screen.getByText(/optional field.*missing/)).toBeInTheDocument()
-      })
-
-      // Tooltip remains visible after click (hover handlers keep it open)
-      // User can close by clicking outside (tested in separate test)
-      expect(screen.getByText(/optional field.*missing/)).toBeInTheDocument()
-    })
-
-    it('closes tooltip when clicking outside', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const infoIcon = screen.getByTestId('lucide-info')
-      
-      // Click to show tooltip
-      await user.click(infoIcon)
-      await waitFor(() => {
-        expect(screen.getByText(/optional field.*missing/)).toBeInTheDocument()
-      })
-      
-      // Click outside
-      await user.click(document.body)
-      await waitFor(() => {
-        expect(screen.queryByText(/optional field.*missing/)).not.toBeInTheDocument()
-      })
-    })
+    for (const name of ['Complete Cafe', 'Incomplete Cafe']) {
+      expect(!!screen.queryByText(name)).toBe(visible.includes(name))
+    }
   })
 
-  describe('Search and Filter', () => {
-    it('filters cafes by search query', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-
-      const searchInput = screen.getByPlaceholderText('Search cafes by name or city...')
-      // Use "great" to match only "Complete Cafe" (has "A great cafe" in quickNote)
-      await user.type(searchInput, 'great')
-
-      expect(screen.getByText('Complete Cafe')).toBeInTheDocument()
-      expect(screen.queryByText('Incomplete Cafe')).not.toBeInTheDocument()
-    })
-
-    it('filters cafes by city', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const citySelect = screen.getByDisplayValue('All Cities')
-      await user.selectOptions(citySelect, 'toronto')
-      
-      // Both cafes are in Toronto, so both should be visible
-      expect(screen.getByText('Complete Cafe')).toBeInTheDocument()
-      expect(screen.getByText('Incomplete Cafe')).toBeInTheDocument()
-    })
+  it.each([
+    ['Add New Cafe', 'cafe-form-wizard'],
+    ['Edit', 'cafe-form'],
+    ['Drinks', 'drinks-management'],
+  ])('%s opens %s', async (label, testId) => {
+    const user = userEvent.setup()
+    render(<CafeManagementPage />)
+    await user.click(screen.getAllByText(label)[0])
+    expect(screen.getByTestId(testId)).toBeInTheDocument()
   })
 
-  describe('Cafe Management Actions', () => {
-    it('shows add cafe form when clicking Add New Cafe', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const addButton = screen.getByText('Add New Cafe')
-      await user.click(addButton)
-      
-      expect(screen.getByTestId('cafe-form-wizard')).toBeInTheDocument()
-    })
+  it.each([
+    [false, 0],
+    [true, 1],
+  ])('delete requires confirmation (confirmed=%s → %i API calls)', async (confirmed, calls) => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(confirmed)
+    vi.mocked(api.cafes.delete).mockResolvedValue(undefined as never)
+    render(<CafeManagementPage />)
 
-    it('shows edit cafe form when clicking Edit', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const editButtons = screen.getAllByText('Edit')
-      await user.click(editButtons[0])
-      
-      expect(screen.getByTestId('cafe-form')).toBeInTheDocument()
-    })
+    await user.click(screen.getAllByLabelText('Delete cafe')[0])
 
-    it('shows drinks management when clicking Drinks', async () => {
-      const user = userEvent.setup()
-      render(<CafeManagementPage />)
-      
-      const drinksButtons = screen.getAllByText('Drinks')
-      await user.click(drinksButtons[0])
-      
-      expect(screen.getByTestId('drinks-management')).toBeInTheDocument()
-    })
+    expect(api.cafes.delete).toHaveBeenCalledTimes(calls)
+    if (calls) expect(api.cafes.delete).toHaveBeenCalledWith(mockCafeComplete.id)
   })
 
-  describe('Loading and Empty States', () => {
-    it('shows loading state when fetching cafes', () => {
-      mockUseDataStore.mockReturnValue({
-        allCafes: [],
-        fetchCafes: vi.fn(),
-        isLoading: true,
-        // Add other required store properties
-        cafes: [],
-        cafesFetched: false,
-        selectedCafe: null,
-        feedItems: [],
-        feedFetched: false,
-        events: [],
-        eventsFetched: false,
-        drinks: [],
-        drinksFetched: false,
-        fetchFeed: vi.fn(),
-        fetchEvents: vi.fn(),
-        fetchDrinks: vi.fn(),
-        selectCafe: vi.fn(),
-        clearSelectedCafe: vi.fn(),
-      })
+  it('shows a loader while loading and an empty state when there are no cafes', () => {
+    mockStore([], true)
+    const { unmount } = render(<CafeManagementPage />)
+    expect(screen.getByTestId('lucide-loader')).toBeInTheDocument()
+    unmount()
 
-      render(<CafeManagementPage />)
-      expect(screen.getByTestId('lucide-loader')).toBeInTheDocument()
-    })
-
-    it('shows empty state when no cafes exist', () => {
-      mockUseDataStore.mockReturnValue({
-        allCafes: [],
-        fetchCafes: vi.fn(),
-        isLoading: false,
-        // Add other required store properties
-        cafes: [],
-        cafesFetched: true,
-        selectedCafe: null,
-        feedItems: [],
-        feedFetched: false,
-        events: [],
-        eventsFetched: false,
-        drinks: [],
-        drinksFetched: false,
-        fetchFeed: vi.fn(),
-        fetchEvents: vi.fn(),
-        fetchDrinks: vi.fn(),
-        selectCafe: vi.fn(),
-        clearSelectedCafe: vi.fn(),
-      })
-
-      render(<CafeManagementPage />)
-      expect(screen.getByText('No cafes found')).toBeInTheDocument()
-      expect(screen.getByText('Add Your First Cafe')).toBeInTheDocument()
-    })
+    mockStore([], false)
+    render(<CafeManagementPage />)
+    expect(screen.getByText('No cafes found')).toBeInTheDocument()
   })
 })

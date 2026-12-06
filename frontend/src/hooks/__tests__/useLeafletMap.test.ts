@@ -106,13 +106,6 @@ describe('useLeafletMap', () => {
     mockMapConfig.zoom = 13
   })
 
-  it('returns ref and control functions', () => {
-    const { result } = renderHook(() => useLeafletMap(defaultOptions))
-    expect(result.current.containerRef).toBeDefined()
-    expect(typeof result.current.zoomIn).toBe('function')
-    expect(typeof result.current.drawRoute).toBe('function')
-  })
-
   it('does not throw when map has no container yet', () => {
     const { result } = renderHook(() => useLeafletMap(defaultOptions))
     expect(() => {

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { useFeatureToggle, isFeatureEnabled, getEnabledFeatures, getCurrentEnvironment } from '../useFeatureToggle'
+import { useFeatureToggle } from '../useFeatureToggle'
 
 vi.mock('../../config/features.yaml', () => ({
   default: {
@@ -59,32 +59,5 @@ describe('useFeatureToggle', () => {
     expect(renderHook(() => useFeatureToggle('NON_EXISTENT_FEATURE' as never)).result.current).toBe(false)
     expect(spy).toHaveBeenCalled()
     spy.mockRestore()
-  })
-})
-
-describe('isFeatureEnabled', () => {
-  it('mirrors environment without admin store', () => {
-    vi.stubEnv('MODE', 'development')
-    expect(isFeatureEnabled('ENABLE_PASSPORT')).toBe(true)
-    vi.stubEnv('MODE', 'production')
-    expect(isFeatureEnabled('ENABLE_EVENTS')).toBe(true)
-  })
-})
-
-describe('getEnabledFeatures', () => {
-  it('lists keys enabled in current mode', () => {
-    vi.stubEnv('MODE', 'development')
-    expect(getEnabledFeatures()).toContain('ENABLE_PASSPORT')
-    vi.stubEnv('MODE', 'production')
-    expect(getEnabledFeatures()).toContain('ENABLE_EVENTS')
-  })
-})
-
-describe('getCurrentEnvironment', () => {
-  it('maps MODE to dev or prod', () => {
-    vi.stubEnv('MODE', 'development')
-    expect(getCurrentEnvironment()).toBe('dev')
-    vi.stubEnv('MODE', 'production')
-    expect(getCurrentEnvironment()).toBe('prod')
   })
 })

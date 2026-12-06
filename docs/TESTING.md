@@ -4,7 +4,7 @@
 
 This guide documents the testing infrastructure, patterns, and best practices for the MatchaMap frontend test suite.
 
-> **Note**: We strive for 100% test pass rate at all times. Test counts are not tracked in documentation as they change by design as we continuously add test coverage.
+> **Note**: We keep a 100% pass rate and a *lean* suite. Read the **Testing rules** in [`CLAUDE.md`](../CLAUDE.md#testing-rules-anti-bloat--must-follow) before you add tests. Suite size is capped by `npm run test:budget` (`scripts/test-budget.json`).
 
 ---
 
@@ -672,7 +672,7 @@ Tests run automatically on:
 
 ### Current Status
 
-All tests are passing (100% pass rate ✅). We continuously add test coverage across all areas of the codebase.
+All tests are passing (100% pass rate ✅). Coverage targets are guides, not goals: never add a test only to raise a percentage (see the Testing rules in `CLAUDE.md`).
 
 ### Coverage Goals
 

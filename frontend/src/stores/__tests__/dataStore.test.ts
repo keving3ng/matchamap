@@ -57,12 +57,6 @@ describe('dataStore', () => {
     vi.clearAllMocks()
   })
 
-  it('initializes empty', () => {
-    const { result } = renderHook(() => useDataStore())
-    expect(result.current.allCafes).toEqual([])
-    expect(result.current.cafesFetched).toBe(false)
-  })
-
   it('fetchCafes loads, maps lat/lng, and respects cache / bust', async () => {
     const cafe = baseCafe({ drinks: [] })
     vi.mocked(api.cafes.getAll).mockResolvedValue({ cafes: [cafe] })

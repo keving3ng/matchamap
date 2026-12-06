@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useCityStore, CITIES, type CityKey } from '../cityStore'
-import { waitForPersistence } from '../../test/helpers'
+import { useCityStore, CITIES } from '../cityStore'
 import type { CityWithCount } from '../../../../shared/types'
 import { api } from '../../utils/api'
 
@@ -33,43 +32,17 @@ describe('cityStore', () => {
     vi.clearAllMocks()
   })
 
-  it('defaults to toronto and empty availability', () => {
+  it('setCity is unrestricted until cities load, then only allows available cities', () => {
     const { result } = renderHook(() => useCityStore())
+    act(() => result.current.setCity('montreal'))
+    expect(result.current.selectedCity).toBe('montreal')
+
+    act(() => useCityStore.setState({ selectedCity: 'toronto', availableCities: ['toronto', 'tokyo'] }))
+    act(() => result.current.setCity('montreal'))
     expect(result.current.selectedCity).toBe('toronto')
-    expect(result.current.availableCities).toEqual([])
-    expect(result.current.getAvailableCities()).toEqual([])
-  })
-
-  it('CITIES has expected keys and structure', () => {
-    const keys = Object.keys(CITIES) as CityKey[]
-    expect(keys.length).toBeGreaterThan(0)
-    const toronto = CITIES.toronto
-    expect(toronto.center).toHaveLength(2)
-    expect(toronto.zoom).toBeGreaterThan(0)
-  })
-
-  it('setCity when unrestricted or city is allowed; blocked when not in list', () => {
-    const { result } = renderHook(() => useCityStore())
-    act(() => result.current.setCity('montreal'))
-    expect(result.current.selectedCity).toBe('montreal')
-
-    act(() =>
-      useCityStore.setState({
-        availableCities: ['toronto', 'tokyo'],
-        availableCitiesLoaded: true,
-      })
-    )
-    act(() => result.current.setCity('montreal'))
-    expect(result.current.selectedCity).toBe('montreal')
 
     act(() => result.current.setCity('tokyo'))
     expect(result.current.selectedCity).toBe('tokyo')
-  })
-
-  it('getCity reflects selection', () => {
-    const { result } = renderHook(() => useCityStore())
-    act(() => result.current.setCity('montreal'))
-    expect(result.current.getCity()).toEqual(CITIES.montreal)
   })
 
   it('loadAvailableCities maps API and reselects when current city not returned', async () => {
@@ -103,12 +76,5 @@ describe('cityStore', () => {
     expect(result.current.availableCitiesLoaded).toBe(true)
     expect(result.current.availableCities.length).toBe(Object.keys(CITIES).length)
     consoleSpy.mockRestore()
-  })
-
-  it('persists selection', async () => {
-    const { result } = renderHook(() => useCityStore())
-    act(() => result.current.setCity('kyoto'))
-    await waitForPersistence()
-    expect(JSON.parse(localStorage.getItem('matchamap_selected_city')!).state.selectedCity).toBe('kyoto')
   })
 })

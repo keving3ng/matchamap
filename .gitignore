@@ -102,3 +102,4 @@ test-results/
 # Cloudflare Workers
 .wrangler/
 .dev.vars
+test-report.junit.xml

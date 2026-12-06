@@ -18,7 +18,6 @@ MatchaMap is a **curated guide** (map, list, detail, events, About / vivisual.di
 | **Backend locally** | [`QUICKSTART_BACKEND.md`](./QUICKSTART_BACKEND.md) |
 | **Deploy** | [`DEPLOYMENT.md`](./DEPLOYMENT.md) |
 | **Tests (unit/integration)** | [`TESTING.md`](./TESTING.md) |
-| **E2E (Playwright)** | [`E2E_TESTING_GUIDE.md`](./E2E_TESTING_GUIDE.md) |
 | **Security testing** | [`security-testing-guide.md`](./security-testing-guide.md) |
 | **Performance deep dives** | [`PERFORMANCE.md`](./PERFORMANCE.md) |
 | **Feature flags** | [`feature-flags-guide.md`](./feature-flags-guide.md) |

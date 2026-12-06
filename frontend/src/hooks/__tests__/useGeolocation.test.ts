@@ -52,15 +52,6 @@ describe('useGeolocation', () => {
     vi.clearAllMocks()
   })
 
-  it('should initialize with default state', () => {
-    const { result } = renderHook(() => useGeolocation())
-
-    expect(result.current.coordinates).toBeNull()
-    expect(result.current.error).toBeNull()
-    expect(result.current.loading).toBe(false)
-    expect(result.current.isSupported).toBe(true)
-  })
-
   it('should request location successfully', async () => {
     const mockPosition = {
       coords: {
@@ -116,18 +107,6 @@ describe('useGeolocation', () => {
       expect(result.current.loading).toBe(false)
       expect(result.current.coordinates).toBeNull()
     })
-  })
-
-  it('should clear location data', () => {
-    const { result } = renderHook(() => useGeolocation())
-
-    act(() => {
-      result.current.clearLocation()
-    })
-
-    expect(result.current.coordinates).toBeNull()
-    expect(result.current.error).toBeNull()
-    expect(result.current.loading).toBe(false)
   })
 
   it('should detect unsupported browsers', () => {

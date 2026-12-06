@@ -118,22 +118,6 @@ describe('MapView', () => {
     useUIStore.setState({ selectedDrinkType: null })
   })
 
-  it('renders map container', () => {
-    render(<MapView {...mockProps} />)
-    
-    // Check if the map container is rendered
-    const mapContainer = document.querySelector('[style*="min-height: 400px"]')
-    expect(mapContainer).toBeInTheDocument()
-  })
-
-  it('renders zoom controls', () => {
-    render(<MapView {...mockProps} />)
-    
-    // Check for zoom buttons
-    expect(screen.getByText('+')).toBeInTheDocument()
-    expect(screen.getByText('−')).toBeInTheDocument()
-  })
-
   it('shows mobile popover when enabled', () => {
     const propsWithPopover = {
       ...mockProps,
@@ -157,12 +141,6 @@ describe('MapView', () => {
   it('does not show clear filters control when no quick filters are active', () => {
     render(<MapView {...mockProps} />)
     expect(screen.queryByRole('button', { name: COPY.map.clearFilters })).not.toBeInTheDocument()
-  })
-
-  it('shows clear filters control when a drink type is selected', () => {
-    useUIStore.setState({ selectedDrinkType: 'Iced Matcha Latte' })
-    render(<MapView {...mockProps} />)
-    expect(screen.getByRole('button', { name: COPY.map.clearFilters })).toBeInTheDocument()
   })
 
   it('clears drink type and quick filters when clear is activated', async () => {

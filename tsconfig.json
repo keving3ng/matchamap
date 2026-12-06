@@ -16,11 +16,7 @@
       "@/*": ["./frontend/src/*"]
     }
   },
-  "include": [
-    "tests/**/*",
-    "playwright.config.ts",
-    "vitest.integration.config.ts"
-  ],
+  "files": [],
   "exclude": [
     "node_modules",
     "dist",

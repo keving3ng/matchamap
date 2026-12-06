@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ContactPage } from '../ContactPage'
 import { COPY } from '../../constants/copy'
@@ -21,92 +21,52 @@ describe('ContactPage', () => {
     vi.clearAllMocks()
   })
 
-  it('should render contact form', () => {
-    render(<ContactPage />)
-
-    expect(screen.getByText(COPY.contact.pageTitle)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(COPY.contact.namePlaceholder)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(COPY.contact.emailPlaceholder)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(COPY.contact.messagePlaceholder)).toBeInTheDocument()
-    expect(screen.getByText(COPY.contact.send)).toBeInTheDocument()
-  })
-
-  it('should handle form submission', async () => {
-    const user = userEvent.setup()
-    mockSubmit.mockResolvedValue({ success: true })
-
-    render(<ContactPage />)
-
+  const fillForm = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.type(screen.getByPlaceholderText(COPY.contact.namePlaceholder), 'John Doe')
     await user.type(screen.getByPlaceholderText(COPY.contact.emailPlaceholder), 'john@example.com')
-    const subjectSelect = screen.getByLabelText(new RegExp(`^${COPY.contact.subjectLabel}$`))
-    await user.selectOptions(subjectSelect, 'general')
+    await user.selectOptions(screen.getByLabelText(new RegExp(`^${COPY.contact.subjectLabel}$`)), 'general')
     await user.type(screen.getByPlaceholderText(COPY.contact.messagePlaceholder), 'Test message')
+  }
 
+  it('submits the form, shows sending state, then success', async () => {
+    const user = userEvent.setup()
+    let resolveSubmit: (value: { success: boolean }) => void
+    mockSubmit.mockReturnValue(new Promise((resolve) => { resolveSubmit = resolve }))
+
+    render(<ContactPage />)
+    await fillForm(user)
     await act(async () => {
       await user.click(screen.getByText(COPY.contact.send))
     })
 
-    await waitFor(() => {
-      expect(screen.getByText(COPY.contact.successTitle)).toBeInTheDocument()
-    })
-
+    expect(screen.getByText(COPY.contact.sending)).toBeInTheDocument()
     expect(mockSubmit).toHaveBeenCalledWith({
       name: 'John Doe',
       email: 'john@example.com',
       subject: 'general',
       message: 'Test message',
     })
-  })
-
-  it('should show loading state during submission', async () => {
-    const user = userEvent.setup()
-    let resolveSubmit: (value: { success: boolean }) => void
-    const submitPromise = new Promise<{ success: boolean }>((resolve) => {
-      resolveSubmit = resolve
-    })
-    mockSubmit.mockReturnValue(submitPromise)
-
-    render(<ContactPage />)
-
-    await user.type(screen.getByPlaceholderText(COPY.contact.namePlaceholder), 'John Doe')
-    await user.type(screen.getByPlaceholderText(COPY.contact.emailPlaceholder), 'john@example.com')
-    await user.selectOptions(screen.getByLabelText(new RegExp(`^${COPY.contact.subjectLabel}$`)), 'general')
-    await user.type(screen.getByPlaceholderText(COPY.contact.messagePlaceholder), 'Test message')
-
-    await act(async () => {
-      await user.click(screen.getByText(COPY.contact.send))
-    })
-
-    expect(screen.getByText(COPY.contact.sending)).toBeInTheDocument()
 
     await act(async () => {
       resolveSubmit!({ success: true })
     })
-
     await waitFor(() => {
       expect(screen.getByText(COPY.contact.successTitle)).toBeInTheDocument()
     })
   })
 
-  it('should handle form validation', async () => {
+  it('does not submit without a subject', () => {
     render(<ContactPage />)
-
-    const submitButton = screen.getByText(COPY.contact.send)
-    expect(submitButton).toBeInTheDocument()
+    fireEvent.submit(screen.getByText(COPY.contact.send).closest('form')!)
+    expect(mockSubmit).not.toHaveBeenCalled()
   })
 
-  it('should handle API errors gracefully', async () => {
+  it('shows an error alert when the API fails', async () => {
     const user = userEvent.setup()
     mockSubmit.mockRejectedValue(new Error('Network error'))
 
     render(<ContactPage />)
-
-    await user.type(screen.getByPlaceholderText(COPY.contact.namePlaceholder), 'John Doe')
-    await user.type(screen.getByPlaceholderText(COPY.contact.emailPlaceholder), 'john@example.com')
-    await user.selectOptions(screen.getByLabelText(new RegExp(`^${COPY.contact.subjectLabel}$`)), 'general')
-    await user.type(screen.getByPlaceholderText(COPY.contact.messagePlaceholder), 'Test message')
-
+    await fillForm(user)
     await act(async () => {
       await user.click(screen.getByText(COPY.contact.send))
     })

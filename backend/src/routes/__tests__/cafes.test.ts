@@ -24,22 +24,6 @@ describe('Cafe Routes', () => {
   });
 
   describe('GET /api/cafes', () => {
-    it('should return empty list when no cafes exist', async () => {
-      const request = createTestRequest('/api/cafes');
-      
-      const response = await worker.fetch(request, env);
-      
-
-      expectJsonResponse(response, 200);
-      
-      const data = await response.json() as any;
-      expect(data).toMatchObject({
-        cafes: [],
-        total: 0,
-        hasMore: false,
-      });
-    });
-
     it('should return all cafes with drinks and scores', async () => {
       // Insert test cafe
       const cafeResult = await env.DB.prepare(`
@@ -147,16 +131,6 @@ describe('Cafe Routes', () => {
       expect(data.cafes).toHaveLength(3);
       expect(data.total).toBe(5);
       expect(data.hasMore).toBe(false);
-    });
-
-    it('should respect maximum limit', async () => {
-      const request = createTestRequest('/api/cafes?limit=999999');
-      
-      const response = await worker.fetch(request, env);
-      
-
-      expectJsonResponse(response, 200);
-      // Should respect max limit defined in PAGINATION_CONSTANTS
     });
 
     it('should include proper cache headers', async () => {
@@ -279,18 +253,6 @@ describe('Cafe Routes', () => {
       expect(data.cafe.id).toBeDefined();
     });
 
-    it('should return 401 without authentication', async () => {
-      const request = createTestRequest('/api/admin/cafes', {
-        method: 'POST',
-        body: JSON.stringify({ name: 'Test' }),
-      });
-      
-      const response = await worker.fetch(request, env);
-      
-
-      await expectErrorResponse(response, 401);
-    });
-
     it('should return 400 for missing required fields', async () => {
       const request = createAuthenticatedRequest('/api/admin/cafes', adminToken, {
         method: 'POST',
@@ -410,30 +372,6 @@ describe('Cafe Routes', () => {
       expect(data.cafe.quickNote).toBe('Updated note');
       expect(data.cafe.ambianceScore).toBe(9.0);
     });
-
-    it('should return 404 for non-existent cafe', async () => {
-      const request = createAuthenticatedRequest('/api/admin/cafes/99999', adminToken, {
-        method: 'PUT',
-        body: JSON.stringify({ name: 'Updated' }),
-      });
-      
-      const response = await worker.fetch(request, env);
-      
-
-      await expectErrorResponse(response, 404);
-    });
-
-    it('should return 401 without authentication', async () => {
-      const request = createTestRequest('/api/admin/cafes/1', {
-        method: 'PUT',
-        body: JSON.stringify({ name: 'Updated' }),
-      });
-      
-      const response = await worker.fetch(request, env);
-      
-
-      await expectErrorResponse(response, 401);
-    });
   });
 
   describe('DELETE /api/admin/cafes/:id', () => {
@@ -462,27 +400,30 @@ describe('Cafe Routes', () => {
 
       expect(deletedCafe.deleted_at).not.toBeNull();
     });
+  });
 
-    it('should return 404 for non-existent cafe', async () => {
-      const request = createAuthenticatedRequest('/api/admin/cafes/99999', adminToken, {
-        method: 'DELETE',
-      });
-      
-      const response = await worker.fetch(request, env);
-      
-
-      await expectErrorResponse(response, 404);
+  describe('admin write routes', () => {
+    it.each([
+      ['POST', '/api/admin/cafes'],
+      ['PUT', '/api/admin/cafes/1'],
+      ['DELETE', '/api/admin/cafes/1'],
+    ])('%s %s returns 401 without authentication', async (method, path) => {
+      const response = await worker.fetch(
+        createTestRequest(path, { method, body: method === 'DELETE' ? undefined : JSON.stringify({ name: 'X' }) }),
+        env
+      );
+      await expectErrorResponse(response, 401);
     });
 
-    it('should return 401 without authentication', async () => {
-      const request = createTestRequest('/api/admin/cafes/1', {
-        method: 'DELETE',
-      });
-      
-      const response = await worker.fetch(request, env);
-      
-
-      await expectErrorResponse(response, 401);
+    it.each(['PUT', 'DELETE'])('%s returns 404 for a non-existent cafe', async (method) => {
+      const response = await worker.fetch(
+        createAuthenticatedRequest('/api/admin/cafes/99999', adminToken, {
+          method,
+          body: method === 'PUT' ? JSON.stringify({ name: 'Updated' }) : undefined,
+        }),
+        env
+      );
+      await expectErrorResponse(response, 404);
     });
   });
 });

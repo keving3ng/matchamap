@@ -46,20 +46,13 @@ describe('PassportView', () => {
     vi.clearAllMocks()
   })
 
-  it('renders header and empty progress', () => {
-    render(<PassportView cafes={mockCafes} visitedStamps={[]} onToggleStamp={onToggleStamp} />)
-    expect(screen.getByText('Matcha Passport')).toBeInTheDocument()
-    expect(screen.getByText('0/3')).toBeInTheDocument()
-  })
-
-  it('shows partial and full progress', () => {
-    const { rerender } = render(
-      <PassportView cafes={mockCafes} visitedStamps={[1, 2]} onToggleStamp={onToggleStamp} />
-    )
-    expect(screen.getByText('2/3')).toBeInTheDocument()
-
-    rerender(<PassportView cafes={mockCafes} visitedStamps={[1, 2, 3]} onToggleStamp={onToggleStamp} />)
-    expect(screen.getByText('3/3')).toBeInTheDocument()
+  it.each([
+    [[], '0/3'],
+    [[1, 2], '2/3'],
+    [[1, 2, 3], '3/3'],
+  ])('shows progress for stamps %j as %s', (stamps, progress) => {
+    render(<PassportView cafes={mockCafes} visitedStamps={stamps} onToggleStamp={onToggleStamp} />)
+    expect(screen.getByText(progress)).toBeInTheDocument()
   })
 
   it('lists cafes in collection', () => {

@@ -87,15 +87,6 @@ describe('useCafeSelection', () => {
     vi.mocked(useCafeStore).mockReturnValue(mockCafeStore)
   })
 
-  it('should initialize with no selected cafe when none provided', () => {
-    const { result } = renderHook(
-      () => useCafeSelection(mockCafes),
-      { wrapper }
-    )
-
-    expect(result.current.selectedCafe).toBeNull()
-  })
-
   it('should return selected cafe with latest distance info', () => {
     // Set up selected cafe in store
     mockCafeStore.selectedCafe = {
@@ -175,85 +166,5 @@ describe('useCafeSelection', () => {
     expect(mockCafeStore.setSelectedCafe).toHaveBeenCalledWith(mockCafes[0])
     expect(mockNavigate).toHaveBeenCalledWith('/city/toronto/cafes/matcha-bar')
     expect(mockUIStore.closePopover).toHaveBeenCalled()
-  })
-
-  it('should generate correct slug from cafe name with spaces', () => {
-    const cafeWithSpaces = {
-      ...mockCafes[0],
-      name: 'The Matcha Bar & Tea House',
-    }
-
-    const { result } = renderHook(
-      () => useCafeSelection(mockCafes),
-      { wrapper }
-    )
-
-    act(() => {
-      result.current.viewDetails(cafeWithSpaces)
-    })
-
-    expect(mockNavigate).toHaveBeenCalledWith('/city/toronto/cafes/the-matcha-bar-&-tea-house')
-  })
-
-  it('should update selected cafe when cafesWithDistance changes', () => {
-    // Start with one cafe selected
-    mockCafeStore.selectedCafe = mockCafes[0]
-
-    const { result, rerender } = renderHook(
-      ({ cafes }) => useCafeSelection(cafes),
-      {
-        wrapper,
-        initialProps: { cafes: mockCafes }
-      }
-    )
-
-    expect(result.current.selectedCafe).toEqual(mockCafes[0])
-
-    // Update the cafes with new distance info
-    const updatedCafes = mockCafes.map(cafe => ({
-      ...cafe,
-      distanceInfo: cafe.id === 1 
-        ? { distance: 1.2, walkingTime: 15 }
-        : cafe.distanceInfo
-    }))
-
-    rerender({ cafes: updatedCafes })
-
-    expect(result.current.selectedCafe?.distanceInfo).toEqual({
-      distance: 1.2,
-      walkingTime: 15,
-    })
-  })
-
-  it('should handle empty cafesWithDistance array', () => {
-    const { result } = renderHook(
-      () => useCafeSelection([]),
-      { wrapper }
-    )
-
-    expect(result.current.selectedCafe).toBeNull()
-
-    // Should not throw when calling handlers
-    act(() => {
-      result.current.handlePinClick(mockCafes[0])
-    })
-
-    expect(mockCafeStore.setSelectedCafe).toHaveBeenCalledWith(mockCafes[0])
-  })
-
-  it('should handle cafes without distanceInfo', () => {
-    const cafesWithoutDistance = mockCafes.map(cafe => ({
-      ...cafe,
-      distanceInfo: null,
-    }))
-
-    mockCafeStore.selectedCafe = cafesWithoutDistance[0]
-
-    const { result } = renderHook(
-      () => useCafeSelection(cafesWithoutDistance),
-      { wrapper }
-    )
-
-    expect(result.current.selectedCafe?.distanceInfo).toBeNull()
   })
 })

@@ -681,12 +681,25 @@ Authentication is for **editors only** (admin panel). No public sign-up or profi
 
 **Automated Testing**: 100% tests passing ✅ | See `docs/TESTING.md` for comprehensive guide
 
+### Testing rules (anti-bloat — MUST follow)
+
+Tests exist to catch regressions. A test that cannot fail, or that fails only when you refactor, costs CI minutes and review time and protects nothing.
+
+1. **Test behaviour through public interfaces** — render the component or call the hook, store or route the way the app does. Don't assert on CSS classes, internal state shape, or which mock was called with the arguments the test just passed in. Never test a copy of the logic or a component defined inside the test file.
+2. **One test per behaviour or branch** — not one per prop, string or setter.
+3. **Table-driven over copy-paste** — for several inputs to the same behaviour, use `it.each`.
+4. **No tests for trivial or framework code** — skip plain setters, constants, static copy, and what React, Zustand, React Router or Vitest already guarantee.
+5. **Regression tests name their bug** — e.g. `it('keeps permission on clearLocation (#123)')`.
+6. **New tests must fail without the change** — revert the change (or break the code) once and watch the test go red.
+7. **Review the suite size when adding many tests** — `npm run test:budget` (runs before the frontend `test`, `test:ci` and `test:coverage` scripts, so locally and in CI) fails if the number of test files, cases or lines goes over `scripts/test-budget.json` (~10% headroom). It also rejects test files outside `frontend/src` and `backend/src`, leftover `*.test.*.bak` copies, and test files that import no project code. If the growth is justified, run `node scripts/check-test-budget.mjs --update` and give the reason in the commit. After deleting tests, run `--update` again so the budget shrinks.
+8. **Delete tests with the code they cover** — when a feature or file is removed, remove its tests in the same change.
+
 ### Automated Tests (Vitest + Testing Library)
 
 **Test Structure:**
 ```
 frontend/src/
-├── stores/__tests__/       # Store tests (260/260 passing - 100%)
+├── stores/__tests__/       # Store tests
 ├── components/__tests__/   # Component tests
 ├── hooks/__tests__/        # Hook tests
 ├── utils/__tests__/        # Utility tests
