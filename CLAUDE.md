@@ -4,7 +4,7 @@
 
 MatchaMap is a mobile-first **curated guide** to matcha cafes in Toronto (expanding to more cities). We share expert recommendations and data, relevant events, and promote our content creator backer vivisual.diary—not a social network or UGC platform. See **Product scope:** [docs/PRODUCT_FOUNDATION.md](docs/PRODUCT_FOUNDATION.md) and [docs/SIMPLIFICATION_PLAN.md](docs/SIMPLIFICATION_PLAN.md).
 
-**Tech Stack:** React 19 | Zustand 5 | Vite 7 | Tailwind CSS 4 | Cloudflare Workers + D1 + R2 | TypeScript (strict mode)
+**Tech Stack:** React 19 | Zustand 5 | Vite 7 | Tailwind CSS 4 | Cloudflare Workers + D1 | TypeScript (strict mode)
 
 **Project Phase:** Simplified foundation (curated guide + events + About/vivisual.diary + admin). Social/user-account features are out of scope or disabled.
 
@@ -70,7 +70,6 @@ MatchaMap is a mobile-first **curated guide** to matcha cafes in Toronto (expand
 **2. Code Splitting**
 - ✅ Admin panel: Lazy loaded via `React.lazy()`
 - ✅ Events page: Lazy loaded
-- ✅ Photos functionality: Contained within admin (lazy loaded)
 - ✅ Route-based splitting enabled by default
 
 **3. Dependency Management**
@@ -220,11 +219,10 @@ export const api = {
   health: healthAPI,       // Health check
   places: placesAPI,       // Google Places lookup
   drinks: drinksAPI,       // Drink CRUD
-  admin: adminAPI,         // Admin utilities
   waitlist: waitlistAPI,   // Waitlist management
-  profile: profileAPI,     // User profiles
-  userAdmin: userAdminAPI, // User management (admin)
-  stats: statsAPI,         // Analytics tracking, check-ins
+  stats: statsAPI,         // Analytics tracking
+  adminAnalytics: adminAnalyticsAPI, // Admin stats dashboards
+  contact: contactAPI,     // Contact form
 }
 ```
 
@@ -255,20 +253,20 @@ export const api = {
 **IMPORTANT:** Always use shared components from `frontend/src/components/ui/` instead of inline styles or duplicating component code.
 
 **Available Components:**
-- **Buttons:** `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `IconButton`, `FilterButton`
-- **Badges:** `ScoreBadge`, `DrinkScoreBadge`, `StatusBadge`, `FeatureBadge`, `NotificationBadge`
-- **Dialogs:** `AlertDialog`, `InfoCard`, `ErrorAlert`
-- **Loading:** `Skeleton`, `CafeCardSkeleton`, `ListSkeleton`, `DetailPageSkeleton`
+- **Buttons:** `PrimaryButton`, `SecondaryButton`, `IconButton`
+- **Badges:** `StatusBadge`
+- **Dialogs:** `AlertDialog`, `ErrorAlert`
+- **Loading:** `Skeleton`, `ListSkeleton`
 
 **✅ CORRECT:**
 ```tsx
-import { PrimaryButton, ScoreBadge, AlertDialog } from '@/components/ui'
+import { PrimaryButton, StatusBadge, AlertDialog } from '@/components/ui'
 
 <PrimaryButton icon={Navigation} onClick={handleClick}>
   Get Directions
 </PrimaryButton>
 
-<ScoreBadge score={8.5} size="lg" />
+<StatusBadge variant="success">Open</StatusBadge>
 
 <AlertDialog
   variant="error"
@@ -295,7 +293,7 @@ import { PrimaryButton, ScoreBadge, AlertDialog } from '@/components/ui'
 
 **Design Tokens:**
 ```typescript
-import { spacing, borderRadius, shadows, zIndex } from '@/styles/spacing'
+import { spacing, borderRadius, zIndex } from '@/styles/spacing'
 
 spacing.cardPadding      // 16px
 spacing.sectionGap       // 24px
@@ -387,16 +385,12 @@ frontend/src/stores/
 frontend/src/hooks/
 ├── useAppFeatures.ts          # Feature flag access
 ├── useCafeSelection.ts        # Cafe selection logic
-├── useDistanceCalculation.ts  # Distance sorting
 ├── useFeatureToggle.ts        # Individual feature flag
 ├── useGeolocation.ts          # User location
 ├── useLazyData.ts             # Lazy data loading
 ├── useLeafletMap.ts           # Map initialization
 ├── useRouteVisualization.ts   # Map route drawing
 ├── useSessionExpiry.ts        # Session expiry dialog
-├── useSwipeGesture.ts         # Touch gestures
-├── useUserFeatures.ts         # User account feature flags
-├── useUserProfile.ts          # User profile data
 └── useVisitedCafes.ts         # Passport data access
 ```
 
@@ -570,8 +564,8 @@ export const CafeCard: React.FC<CafeCardProps> = ({ cafe, onSelect }) => {
 | **Product scope (what we build)** | `docs/PRODUCT_FOUNDATION.md` ⭐ |
 | **Simplification / cut-off plan** | `docs/SIMPLIFICATION_PLAN.md` ⭐ |
 | **Testing guide** | `docs/TESTING.md` ⭐ |
-| **Database schema** | `docs/TECH_SPEC.md` → Database Schema section |
-| **API endpoints** | `docs/TECH_SPEC.md` → API Architecture section |
+| **Database schema** | `docs/TECH_SPEC.md` → Data model (columns in `backend/drizzle/schema.ts`) |
+| **API endpoints** | `docs/TECH_SPEC.md` → API |
 | **Deployment** | `docs/DEPLOYMENT.md` |
 | **Backend setup** | `docs/QUICKSTART_BACKEND.md` |
 | **Feature flags** | `docs/feature-flags-guide.md` |
@@ -673,7 +667,7 @@ Authentication is for **editors only** (admin panel). No public sign-up or profi
 **Implemented (for admin):**
 - JWT auth (login, refresh, logout), protected routes, session expiry dialog
 - Admin panel: cafes, drinks, events, waitlist; optional user management
-- `useUserFeatures` and `useFeatureToggle` control visibility of login/profile/social UI
+- `useFeatureToggle` / `useAppFeatures` control visibility of login and admin UI
 
 ---
 
@@ -877,14 +871,7 @@ docs(readme): update deployment instructions
 - Deploy: `cd backend && npm run deploy`
 - Wrangler configuration: `backend/wrangler.toml`
 - D1 database binding: `DB`
-- R2 bucket binding: `PHOTOS_BUCKET` (for photo uploads)
 - Environment: Production and Dev environments available
-
-**Cloudflare R2 (Photo Storage):**
-- Bucket: `matchamap-photos` (prod), `matchamap-photos-dev` (dev)
-- Setup: `npx wrangler r2 bucket create matchamap-photos`
-- Custom domain: `photos.matchamap.app` (configurable)
-- See `docs/photo-upload-guide.md`
 
 **Environment Variables:**
 - Frontend: Feature flags in `frontend/src/config/features.yaml`
@@ -924,10 +911,8 @@ ENABLE_ROUTE_DISPLAY: false (dev/prod)  # Route visualization
 **Using feature flags:**
 ```tsx
 import { useFeatureToggle } from '@/hooks/useFeatureToggle'
-import { useUserFeatures } from '@/hooks/useUserFeatures'
 
 const isEnabled = useFeatureToggle('ENABLE_PASSPORT')
-const { hasUserAccounts, hasUserSocial } = useUserFeatures()
 ```
 
 See `docs/feature-flags-guide.md` for complete documentation.
@@ -943,7 +928,6 @@ See `docs/feature-flags-guide.md` for complete documentation.
 3. **Build failures**: Check JSON syntax and component imports
 4. **Mobile layout issues**: Test on actual devices, not just browser dev tools
 5. **Session expired errors**: Check cookie configuration and JWT expiry
-6. **Photo upload failures**: Verify R2 bucket exists and bindings are correct
 
 ### Debug Commands
 
@@ -1008,12 +992,11 @@ Before marking any task complete, verify:
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 - [Cloudflare Pages Documentation](https://developers.cloudflare.com/pages/)
 - [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Cloudflare R2 Documentation](https://developers.cloudflare.com/r2/)
 
 ---
 
-_Last updated: 2025-11-03_
-_Project Phase: V2 Development (User Accounts + Social Features + Photo Uploads)_
+_Last updated: 2026-12-06_
+_Project Phase: Simplified foundation (curated guide + events + admin)_
 _React: 19.0 | Zustand 5.0 | Vite 7.1 | Tailwind CSS 4.1 | TypeScript: Strict Mode_
 _UI Component Library: Available in `frontend/src/components/ui/`_
 _Test Suite: 100% passing ✅ - See docs/TESTING.md_

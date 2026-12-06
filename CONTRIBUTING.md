@@ -487,8 +487,7 @@ Brief description of changes
 ### Documentation Files
 
 - **CLAUDE.md** - Development patterns and principles
-- **docs/TECH_SPEC.md** - Technical specifications
-- **docs/api/** - API and database documentation
+- **docs/TECH_SPEC.md** - API, data model and auth
 - **docs/user-guide/** - User-facing guides
 - **Code comments** - JSDoc for public functions
 

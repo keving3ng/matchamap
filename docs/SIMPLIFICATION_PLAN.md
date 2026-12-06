@@ -118,13 +118,7 @@ Mark deprecated routes with a comment or small doc; remove when no frontend call
 
 ### 4.2 Docs to archive or trim
 
-- **social-features-guide.md** – Move to `docs/archive/` or add a banner: “Out of scope for current product; see PRODUCT_FOUNDATION.md.”
-- **social-features-analytics-prd.md** – Archive or mark deprecated.
-- **user-guide/getting-started.md** – Simplify to “how to use the map/list/events/about”; remove sign-up, check-ins, reviews, profile.
-- **feed-refactoring-plan.md** – Already about a deprecated feed; keep in archive or delete.
-- **PARALLEL_EXECUTION_PLAN.md** – Archived as [`docs/archive/PARALLEL_EXECUTION_PLAN.md`](./archive/PARALLEL_EXECUTION_PLAN.md) (old social roadmap; superseded).
-
-Keep: TECH_SPEC, DEPLOYMENT, TESTING, QUICKSTART_BACKEND, feature-flags, adding-new-cities, GOOGLE_PLACES_SETUP, photo-upload-guide (only if you ever want to allow editor uploads; otherwise archive).
+Done in MAP-9: archived social/feed/photo/moderation docs, PRDs and stale performance/security runbooks were deleted (they remain in git history). Architecture, API, data model and auth now live in [`TECH_SPEC.md`](./TECH_SPEC.md).
 
 ### 4.3 GitHub
 
@@ -142,8 +136,6 @@ Keep: TECH_SPEC, DEPLOYMENT, TESTING, QUICKSTART_BACKEND, feature-flags, adding-
 - [x] **Phase 4:** Update README, docs/README, CLAUDE.md; archive or trim social/feed docs. *(GitHub description/labels: do manually in repo settings.)*
 
 **Cut-off definition:** The **new foundation** is the state of the product and repo after Phase 1 and Phase 2. Phase 3 and 4 can follow in order or in parallel.
-
-**Agent parallelization:** See [AGENT_PARALLELIZATION_PLAN.md](./AGENT_PARALLELIZATION_PLAN.md) to run these phases with multiple agents in parallel.
 
 ---
 

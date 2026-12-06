@@ -94,19 +94,21 @@ cd backend && npm run dev
 
 ```bash
 cd backend
-npm run db:generate    # Generate migrations from schema
-npm run db:push        # Push schema to D1
-npm run db:migrate     # Apply migrations
+npm run db:generate       # Generate migrations from schema
+npm run db:migrate:local  # Apply migrations locally
+npm run db:migrate:prod   # Apply migrations to production
 ```
 
 ### Environment Configuration
 
 **Frontend**: Uses `frontend/src/config/features.yaml` for feature toggles:
 ```yaml
-ENABLE_PASSPORT: true
-ENABLE_EVENTS: true
-ENABLE_USER_ACCOUNTS: true
-ENABLE_USER_SOCIAL: true
+ENABLE_PASSPORT:
+  dev: false
+  prod: false
+ENABLE_EVENTS:
+  dev: true
+  prod: true
 ```
 
 **Backend**: Configuration in `backend/wrangler.toml`:
@@ -118,23 +120,7 @@ See [Feature Flags Guide](./docs/feature-flags-guide.md) for details.
 
 ## 📚 Documentation
 
-**Index:** [docs/README.md](./docs/README.md) — task-oriented map of all guides.
-
-**Getting Started**
-- [CLAUDE.md](./CLAUDE.md) - Comprehensive development guide for contributors
-- [Quick Start Guide](./docs/QUICKSTART_BACKEND.md) - Backend setup and development
-
-**Architecture & Design**
-- [Product Foundation](./docs/PRODUCT_FOUNDATION.md) - What MatchaMap is (and isn’t); product scope
-- [Simplification Plan](./docs/SIMPLIFICATION_PLAN.md) - Cut-off and cleanup checklist
-- [Tech Spec](./docs/TECH_SPEC.md) - Technical architecture overview
-- [Backend PRD](./docs/backend-prd.md) - Backend implementation details
-- [Metrics Tracking](./docs/metrics-tracking-prd.md) - Analytics implementation
-
-**Operations**
-- [Deployment Guide](./docs/DEPLOYMENT.md) - Production deployment, migrations, rollback (includes command reference)
-- [Feature Flags](./docs/feature-flags-guide.md) - Managing feature toggles
-- [Google Places Setup](./docs/GOOGLE_PLACES_SETUP.md) - API integration guide
+Start at the index: [docs/README.md](./docs/README.md). Day-to-day patterns: [CLAUDE.md](./CLAUDE.md). Architecture, API and data model: [docs/TECH_SPEC.md](./docs/TECH_SPEC.md). Deploys: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## 🌐 Deployment
 

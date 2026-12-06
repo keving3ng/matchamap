@@ -106,7 +106,7 @@ curl http://localhost:8787/api/events
 
 **Need help?**
 - Check [backend/README.md](backend/README.md) for detailed docs
-- Review [docs/backend-prd.md](docs/backend-prd.md) for architecture
+- Review [docs/TECH_SPEC.md](TECH_SPEC.md) for architecture
 
 ## File Structure
 
