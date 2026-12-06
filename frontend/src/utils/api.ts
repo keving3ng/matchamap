@@ -154,7 +154,6 @@ export const cafeAPI = {
   },
 }
 
-
 /**
  * Events API endpoints
  */
@@ -317,11 +316,6 @@ export const drinksAPI = {
 }
 
 /**
- * Admin API endpoints
- */
-export const adminAPI = {}
-
-/**
  * Waitlist API endpoints
  */
 export const waitlistAPI = {
@@ -370,7 +364,6 @@ export const statsAPI = {
       body: JSON.stringify({ userId: userId ?? null }),
     }).catch(() => {}) // Ignore errors silently
   },
-
 
   /**
    * Track event click
@@ -422,7 +415,6 @@ export const api = {
   health: healthAPI,
   places: placesAPI,
   drinks: drinksAPI,
-  admin: adminAPI,
   waitlist: waitlistAPI,
   stats: statsAPI,
   adminAnalytics: adminAnalyticsAPI,
