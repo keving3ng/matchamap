@@ -6,7 +6,8 @@ MatchaMap is a **curated guide** (map, list, detail, events, About / vivisual.di
 
 | I want to… | Read |
 |------------|------|
-| **Daily dev patterns** | [`../CLAUDE.md`](../CLAUDE.md) |
+| **Agent / quick guide** | [`../CLAUDE.md`](../CLAUDE.md) |
+| **Frontend conventions (copy, API client, UI, state, perf)** | [`CONVENTIONS.md`](./CONVENTIONS.md) |
 | **Contribute** | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | **Architecture, API, data model, auth** | [`TECH_SPEC.md`](./TECH_SPEC.md) |
 | **CI (workflows, forks)** | [`CI.md`](./CI.md) |
@@ -21,6 +22,6 @@ MatchaMap is a **curated guide** (map, list, detail, events, About / vivisual.di
 | **End-user guide** | [`user-guide/getting-started.md`](./user-guide/getting-started.md) |
 | **Test-suite audit (MAP-10)** | [`audits/MAP-10-test-audit.md`](./audits/MAP-10-test-audit.md) |
 
-**New contributor:** [`CONTRIBUTING.md`](../CONTRIBUTING.md) → [`CLAUDE.md`](../CLAUDE.md) → [`TECH_SPEC.md`](./TECH_SPEC.md) → [`QUICKSTART_BACKEND.md`](./QUICKSTART_BACKEND.md) if you touch the API.
+**New contributor:** [`CONTRIBUTING.md`](../CONTRIBUTING.md) → [`CLAUDE.md`](../CLAUDE.md) → [`CONVENTIONS.md`](./CONVENTIONS.md) → [`TECH_SPEC.md`](./TECH_SPEC.md) → [`QUICKSTART_BACKEND.md`](./QUICKSTART_BACKEND.md) if you touch the API.
 
 **Principles:** the code is the source of truth; link rather than copy; update docs in the same change as the behaviour.

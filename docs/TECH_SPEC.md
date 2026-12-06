@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06
 
-Short reference for how the system fits together. The code is the source of truth; this page tells you where to look. Day-to-day patterns live in [`../CLAUDE.md`](../CLAUDE.md); product scope in [`PRODUCT_FOUNDATION.md`](./PRODUCT_FOUNDATION.md).
+Short reference for how the system fits together. The code is the source of truth; this page tells you where to look. Day-to-day patterns live in [`CONVENTIONS.md`](./CONVENTIONS.md); product scope in [`PRODUCT_FOUNDATION.md`](./PRODUCT_FOUNDATION.md).
 
 ## Architecture
 
@@ -95,4 +95,4 @@ Secrets: `JWT_SECRET`, `GOOGLE_PLACES_API_KEY` (set with `npx wrangler secret pu
 
 ## Performance and mobile
 
-Targets (LCP < 2.5s, CLS < 0.1, < 100KB gzipped JS per page) and mobile-first rules are in [`../CLAUDE.md`](../CLAUDE.md). `npm run build:analyze` and `npm run bundle:check` in `frontend/` check the bundle.
+Targets (LCP < 2.5s, CLS < 0.1, < 100KB gzipped JS per page) and mobile-first rules are in [`CONVENTIONS.md`](./CONVENTIONS.md). `npm run build:analyze` and `npm run bundle:check` in `frontend/` check the bundle.

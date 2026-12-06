@@ -1,6 +1,6 @@
 # Test audit — MAP-10 (2026-12-06)
 
-The rules that came out of this audit are in [`CLAUDE.md` → Testing rules](../../CLAUDE.md#testing-rules-anti-bloat--must-follow). The guard is `npm run test:budget`.
+The rules that came out of this audit are in [`TESTING.md` → Testing rules](../TESTING.md#testing-rules-anti-bloat). The guard is `npm run test:budget`.
 
 ## Before / after
 

@@ -24,4 +24,4 @@ Use the exact names GitHub shows after a workflow run (case-sensitive). Current 
 
 If a check name is missing from the dropdown, open a PR and let CI finish once so GitHub registers the check names.
 
-See **CI/CD (GitHub Actions)** in `CLAUDE.md` and `docs/CI.md` for workflow behavior and fork safety.
+See `docs/CI.md` (and the CI rules in `CLAUDE.md`) for workflow behavior and fork safety.
