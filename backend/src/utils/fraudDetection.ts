@@ -17,8 +17,8 @@ interface FraudDetectionResult {
  */
 export function detectWaitlistFraud(
   email: string,
-  ip?: string,
-  referralSource?: string
+  _ip?: string,
+  _referralSource?: string
 ): FraudDetectionResult {
   const reasons: string[] = []
   let score = 0

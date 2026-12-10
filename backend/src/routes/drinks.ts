@@ -384,7 +384,7 @@ export async function getDrinks(request: IRequest, env: Env): Promise<Response> 
     const db = getDb(env.DB);
 
     // Build the query with filters
-    let query = db
+    const query = db
       .select({
         id: drinks.id,
         name: drinks.name,

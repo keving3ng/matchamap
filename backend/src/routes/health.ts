@@ -18,7 +18,7 @@ export async function handleHealth(request: IRequest, env: Env): Promise<Respons
 
     const status = isDbConnected ? HTTP_STATUS.OK : HTTP_STATUS.SERVICE_UNAVAILABLE;
     return jsonResponse(healthData, status, request as Request, env, CACHE_CONSTANTS.NO_STORE);
-  } catch (error) {
+  } catch {
     return serverErrorResponse(request as Request, env);
   }
 }

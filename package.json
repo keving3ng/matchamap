@@ -24,25 +24,36 @@
     "test:ci": "npm run test:ci --workspace=frontend",
     "test:all": "npm run test:ci --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
-    "lint": "npm run lint --workspace=frontend",
-    "lint:ci": "npm run lint:ci --workspace=frontend || true",
+    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "lint:ci": "eslint . --report-unused-disable-directives --max-warnings 0",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply matchamap-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply matchamap-db --remote",
     "deploy": "wrangler deploy",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "lint:baseline": "eslint . --suppress-all",
+    "lint:prune": "eslint . --prune-suppressions"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-formatter-gha": "^2.0.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-compiler": "^19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.22",
+    "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.4",
-    "typescript": "^5.2.2"
+    "typescript": "^5.2.2",
+    "typescript-eslint": "^8.46.2"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
       "npm run typecheck"
     ],
     "frontend/**/*.{ts,tsx}": [
-      "npm run lint --workspace=frontend"
+      "npm run lint"
     ]
   },
   "dependencies": {

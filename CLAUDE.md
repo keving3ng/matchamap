@@ -11,7 +11,7 @@ npm run dev / npm run dev:backend      # Vite / wrangler dev
 npm test                               # FRONTEND only (runs test:budget first)
 cd backend && npx vitest run           # backend tests (Workers pool)
 npm run typecheck                      # all workspaces
-npm run lint:ci                        # CI lint (max 200 warnings); `npm run lint` is max 0
+npm run lint:ci                        # lint frontend, backend, shared (max 0 warnings; baseline in eslint-suppressions.json, shrink it with `npm run lint:prune`)
 npm run build
 npm run bundle:check --workspace=frontend   # fails over the 100KB/page budget
 cd backend && npm run db:generate && npm run db:migrate:local   # after editing backend/drizzle/schema.ts
