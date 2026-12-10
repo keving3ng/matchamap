@@ -15,7 +15,8 @@ MatchaMap uses the [React Compiler](https://react.dev/learn/react-compiler) (Bab
 
 `compilationMode` in `babel-react-compiler.js` controls scope:
 
-- **`all`** (current): Every function component and hook in compiled files is a candidate. Matches production rollout in the PR plan.
+- **`infer`** (current): Functions that look like components or hooks (by name and shape) are compiled. Do not use `all`: it also compiles anonymous callbacks such as zustand store initializers, which call the compiler runtime outside render and crash the app at startup.
+- **`all`**: Every function in compiled files is a candidate. Broken for this codebase (see above).
 - **`annotation`**: Only files that opt in with the `"use memo"` directive at the top are compiled—useful for incremental adoption or debugging a single file.
 
 Source code avoids manual `useMemo`, `useCallback`, and `React.memo` so the compiler owns memoization; where tests run **without** the compiler (Vitest), effects depend on primitives or refs so behavior stays stable. You can still add manual memoization for rare edge cases if needed.
