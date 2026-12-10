@@ -6,8 +6,13 @@ export const reactCompilerBabelPlugins = [
   [
     'babel-plugin-react-compiler',
     {
-      /** Compile every component/hook; use "annotation" for opt-in via "use memo". */
-      compilationMode: 'all',
+      /**
+       * Compile only functions that look like components or hooks. "all" also compiles
+       * anonymous callbacks such as zustand store initializers, which then call the
+       * compiler runtime outside render and crash the app at startup.
+       * Use "annotation" for opt-in via "use memo".
+       */
+      compilationMode: 'infer',
       target: '19',
     },
   ],
