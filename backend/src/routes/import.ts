@@ -26,7 +26,7 @@ export async function bulkImportCafes(request: IRequest, env: Env) {
     const validationResult = bulkImportSchema.safeParse(rawBody)
 
     if (!validationResult.success) {
-      const errors = validationResult.error.errors.map(
+      const errors = validationResult.error.issues.map(
         (err) => `${err.path.join('.')}: ${err.message}`
       )
       return badRequestResponse(
