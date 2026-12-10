@@ -105,6 +105,10 @@ export const VALID_CITY_KEYS = [
 
 export type CityKey = typeof VALID_CITY_KEYS[number]
 
+export function isValidCityKey(value: string): value is CityKey {
+  return (VALID_CITY_KEYS as readonly string[]).includes(value)
+}
+
 export interface CityWithCount {
   city: string
   cafe_count: number

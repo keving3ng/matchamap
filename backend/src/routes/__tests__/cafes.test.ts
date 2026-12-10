@@ -13,6 +13,26 @@ import {
   expectJsonResponse,
   expectErrorResponse,
 } from '../../test/utils';
+import type { Cafe, Drink } from '../../../../shared/types';
+
+interface CafeListBody {
+  cafes: Array<Cafe & { drinks: Drink[] }>;
+  total: number;
+  hasMore: boolean;
+}
+
+interface CafeDetailBody {
+  cafe: Cafe;
+  drinks: Drink[];
+}
+
+interface CafeBody {
+  cafe: Cafe;
+}
+
+interface MessageBody {
+  message: string;
+}
 
 describe('Cafe Routes', () => {
   let adminToken: string;
@@ -61,7 +81,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeListBody;
       expect(data.cafes).toHaveLength(1);
       expect(data.cafes[0]).toMatchObject({
         name: mockCafe.name,
@@ -96,7 +116,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeListBody;
       expect(data.cafes).toHaveLength(1);
       expect(data.cafes[0].name).toBe('Toronto Cafe');
       expect(data.cafes[0].city).toBe('toronto');
@@ -127,7 +147,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeListBody;
       expect(data.cafes).toHaveLength(3);
       expect(data.total).toBe(5);
       expect(data.hasMore).toBe(false);
@@ -161,7 +181,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeListBody;
       expect(data.cafes).toHaveLength(0);
     });
   });
@@ -185,7 +205,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeDetailBody;
       expect(data.cafe.name).toBe(mockCafe.name);
       expect(data.drinks).toHaveLength(1);
       expect(data.drinks[0].name).toBe(mockDrink.name);
@@ -248,7 +268,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 201);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeBody;
       expect(data.cafe).toMatchObject(newCafe);
       expect(data.cafe.id).toBeDefined();
     });
@@ -338,7 +358,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 201);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeBody;
       expect(data.cafe.name).toBe('Restored Cafe');
       expect(data.cafe.deletedAt).toBeNull();
     });
@@ -367,7 +387,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as CafeBody;
       expect(data.cafe.name).toBe('Updated Cafe');
       expect(data.cafe.quickNote).toBe('Updated note');
       expect(data.cafe.ambianceScore).toBe(9.0);
@@ -390,7 +410,7 @@ describe('Cafe Routes', () => {
 
       expectJsonResponse(response, 200);
       
-      const data = await response.json() as any;
+      const data = await response.json() as MessageBody;
       expect(data.message).toContain('deleted successfully');
 
       // Verify cafe is soft deleted

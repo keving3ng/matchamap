@@ -111,7 +111,7 @@ describe('useGeolocation', () => {
 
   it('should detect unsupported browsers', () => {
     // Remove geolocation support before rendering hook
-    delete (globalThis.navigator as any).geolocation
+    Reflect.deleteProperty(globalThis.navigator, 'geolocation')
 
     const { result } = renderHook(() => useGeolocation())
 

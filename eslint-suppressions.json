@@ -31,9 +31,6 @@
     }
   },
   "backend/src/routes/cafes.ts": {
-    "matcha/no-explicit-any": {
-      "count": 5
-    },
     "matcha/no-non-null-assertion": {
       "count": 1
     },
@@ -49,9 +46,6 @@
   "backend/src/routes/drinks.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
-    },
-    "matcha/no-explicit-any": {
-      "count": 4
     },
     "max-depth": {
       "count": 2
@@ -89,12 +83,6 @@
     }
   },
   "backend/src/utils/auditLog.ts": {
-    "@typescript-eslint/explicit-module-boundary-types": {
-      "count": 2
-    },
-    "matcha/no-explicit-any": {
-      "count": 4
-    },
     "matcha/no-non-null-assertion": {
       "count": 2
     },
@@ -381,11 +369,6 @@
       "count": 1
     }
   },
-  "frontend/src/types/json.d.ts": {
-    "matcha/no-explicit-any": {
-      "count": 1
-    }
-  },
   "frontend/src/utils/__tests__/distance.test.ts": {
     "matcha/no-non-null-assertion": {
       "count": 2
@@ -434,9 +417,6 @@
     }
   },
   "frontend/src/utils/jsonParser.ts": {
-    "matcha/no-explicit-any": {
-      "count": 4
-    },
     "max-depth": {
       "count": 1
     }

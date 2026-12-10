@@ -66,7 +66,7 @@ const headerMappings: Record<string, string[]> = {
 /**
  * Generate a URL-safe slug from a cafe name
  */
-function generateSlug(name: string): string {
+export function generateSlug(name: string): string {
   return name
     .toLowerCase()
     .trim()

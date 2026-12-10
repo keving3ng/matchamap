@@ -11,7 +11,9 @@ import {
 import { HTTP_STATUS, PAGINATION_CONSTANTS, CACHE_CONSTANTS } from '../constants';
 import { logAdminAction, generateChangesSummary } from '../utils/auditLog';
 import { AuthenticatedRequest } from '../middleware/auth';
-import { VALID_CITY_KEYS } from '../../../shared/types';
+import { VALID_CITY_KEYS, isValidCityKey } from '../../../shared/types';
+import type { NewCafe } from '../../drizzle/schema';
+import type { SQLiteUpdateSetSource } from 'drizzle-orm/sqlite-core';
 
 // Search constants
 const SEARCH_CONSTANTS = {
@@ -284,7 +286,7 @@ export async function getCafe(request: IRequest, env: Env): Promise<Response> {
 // POST /api/admin/cafes - Create new cafe
 export async function createCafe(request: IRequest, env: Env): Promise<Response> {
   try {
-    const body = await request.json() as any;
+    const body = await request.json() as Partial<NewCafe>;
 
     // Basic validation
     if (!body.name || !body.latitude || !body.longitude || !body.link) {
@@ -293,7 +295,7 @@ export async function createCafe(request: IRequest, env: Env): Promise<Response>
 
     // Validate city key
     const cityKey = (body.city || 'toronto').toLowerCase();
-    if (!VALID_CITY_KEYS.includes(cityKey as any)) {
+    if (!isValidCityKey(cityKey)) {
       return badRequestResponse(
         `Invalid city. Must be one of: ${VALID_CITY_KEYS.join(', ')}`,
         request as Request,
@@ -366,10 +368,16 @@ export async function createCafe(request: IRequest, env: Env): Promise<Response>
       return errorResponse('Cafe with this slug already exists', HTTP_STATUS.CONFLICT, request as Request, env);
     }
 
+    // A new row needs a quick note (restoring a soft-deleted cafe keeps its old one)
+    const { quickNote } = cafeData;
+    if (!quickNote) {
+      return badRequestResponse('Missing required fields', request as Request, env);
+    }
+
     // Otherwise, insert new cafe
     const newCafe = await db
       .insert(cafes)
-      .values(cafeData)
+      .values({ ...cafeData, quickNote })
       .returning();
 
     // Log the audit action
@@ -402,7 +410,7 @@ export async function updateCafe(request: IRequest, env: Env): Promise<Response>
       return badRequestResponse('Invalid cafe ID', request as Request, env);
     }
 
-    const body = await request.json() as any;
+    const body = await request.json() as Partial<NewCafe>;
     const db = getDb(env.DB);
 
     // Check if cafe exists
@@ -419,7 +427,7 @@ export async function updateCafe(request: IRequest, env: Env): Promise<Response>
     const beforeState = existing[0];
 
     // Build update object with only valid cafe fields (matching current schema)
-    const updateData: Record<string, any> = {};
+    const updateData: SQLiteUpdateSetSource<typeof cafes> = {};
 
     // Basic fields
     if (body.name !== undefined) updateData.name = body.name;
@@ -432,7 +440,7 @@ export async function updateCafe(request: IRequest, env: Env): Promise<Response>
     if (body.longitude !== undefined) updateData.longitude = body.longitude;
     if (body.city !== undefined) {
       const cityKey = body.city.toLowerCase();
-      if (!VALID_CITY_KEYS.includes(cityKey as any)) {
+      if (!isValidCityKey(cityKey)) {
         return badRequestResponse(
           `Invalid city. Must be one of: ${VALID_CITY_KEYS.join(', ')}`,
           request as Request,

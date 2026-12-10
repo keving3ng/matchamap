@@ -1,7 +1,7 @@
 import { IRequest } from 'itty-router';
 import { eq, and, sql, desc, asc } from 'drizzle-orm';
 import { Env } from '../types';
-import { getDb, drinks, cafes } from '../db';
+import { getDb, drinks, cafes, Drink } from '../db';
 import {
   jsonResponse,
   errorResponse,
@@ -240,8 +240,8 @@ export async function setDefaultDrink(request: IRequest, env: Env): Promise<Resp
     }
 
     // Use transaction to ensure atomicity and handle both validation and updates
-    let beforeState: any;
-    let updated: any[];
+    let beforeState: Drink;
+    let updated: Drink[];
     
     try {
       const result = await db.batch([
@@ -264,8 +264,8 @@ export async function setDefaultDrink(request: IRequest, env: Env): Promise<Resp
           .returning()
       ]);
 
-      const drinkCheck = result[0] as any[];
-      updated = result[2] as any[];
+      const drinkCheck = result[0];
+      updated = result[2];
 
       if (drinkCheck.length === 0) {
         return notFoundResponse(request as Request, env);

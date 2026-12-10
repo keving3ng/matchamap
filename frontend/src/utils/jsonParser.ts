@@ -1,4 +1,26 @@
-import type { CsvCafe } from './csvParser'
+import { generateSlug, type CsvCafe, type CsvDrink } from './csvParser'
+
+type JsonRecord = Record<string, unknown>
+
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return typeof value === 'number' ? value : undefined
+}
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' ? value : null
+}
+
+function nullableNumber(value: unknown): number | null {
+  return typeof value === 'number' ? value : null
+}
 
 interface JsonParseResult {
   cafes: CsvCafe[]
@@ -14,12 +36,12 @@ export function parseJsonToCafes(jsonText: string): JsonParseResult {
   const cafes: CsvCafe[] = []
 
   try {
-    const parsed = JSON.parse(jsonText)
+    const parsed: unknown = JSON.parse(jsonText)
 
     // Check if it's an array
     if (!Array.isArray(parsed)) {
       // Maybe it's wrapped in a "cafes" property
-      if (parsed.cafes && Array.isArray(parsed.cafes)) {
+      if (isRecord(parsed) && Array.isArray(parsed.cafes)) {
         return validateCafes(parsed.cafes)
       }
       errors.push('JSON must be an array of cafes or an object with a "cafes" array')
@@ -36,35 +58,37 @@ export function parseJsonToCafes(jsonText: string): JsonParseResult {
 /**
  * Validate array of cafes
  */
-function validateCafes(data: any[]): JsonParseResult {
+function validateCafes(data: unknown[]): JsonParseResult {
   const errors: string[] = []
   const cafes: CsvCafe[] = []
 
   data.forEach((item, index) => {
     const cafeErrors = validateCafe(item, index)
-    if (cafeErrors.length > 0) {
+    if (cafeErrors.length > 0 || !isRecord(item)) {
       errors.push(...cafeErrors)
     } else {
+      // validateCafe has checked name, link and quickNote are strings
+      const name = String(item.name)
       // Convert to CsvCafe format
       cafes.push({
-        name: item.name,
-        slug: item.slug,
-        link: item.link,
-        address: item.address,
-        latitude: item.latitude || 0,
-        longitude: item.longitude || 0,
-        city: item.city?.toLowerCase() || 'toronto',
-        ambianceScore: item.ambianceScore,
-        chargeForAltMilk: item.chargeForAltMilk,
-        quickNote: item.quickNote,
-        review: item.review,
-        source: item.source,
-        hours: item.hours,
-        instagram: item.instagram,
-        instagramPostLink: item.instagramPostLink,
-        tiktokPostLink: item.tiktokPostLink,
-        images: item.images,
-        drinks: validateDrinks(item.drinks || [], index),
+        name,
+        slug: optionalString(item.slug) || generateSlug(name),
+        link: String(item.link),
+        address: optionalString(item.address),
+        latitude: optionalNumber(item.latitude) || 0,
+        longitude: optionalNumber(item.longitude) || 0,
+        city: optionalString(item.city)?.toLowerCase() || 'toronto',
+        ambianceScore: optionalNumber(item.ambianceScore),
+        chargeForAltMilk: optionalNumber(item.chargeForAltMilk),
+        quickNote: String(item.quickNote),
+        review: optionalString(item.review),
+        source: optionalString(item.source),
+        hours: optionalString(item.hours),
+        instagram: optionalString(item.instagram),
+        instagramPostLink: optionalString(item.instagramPostLink),
+        tiktokPostLink: optionalString(item.tiktokPostLink),
+        images: optionalString(item.images),
+        drinks: validateDrinks(Array.isArray(item.drinks) ? item.drinks : [], index),
       })
     }
   })
@@ -75,10 +99,10 @@ function validateCafes(data: any[]): JsonParseResult {
 /**
  * Validate a single cafe object
  */
-function validateCafe(cafe: any, index: number): string[] {
+function validateCafe(cafe: unknown, index: number): string[] {
   const errors: string[] = []
 
-  if (typeof cafe !== 'object' || cafe === null) {
+  if (!isRecord(cafe)) {
     errors.push(`Cafe ${index + 1}: Invalid cafe object`)
     return errors
   }
@@ -134,9 +158,9 @@ function validateCafe(cafe: any, index: number): string[] {
 /**
  * Validate drinks array
  */
-function validateDrinks(drinks: any[], cafeIndex: number): any[] {
-  return drinks.filter((drink, drinkIndex) => {
-    if (typeof drink !== 'object' || drink === null) {
+function validateDrinks(drinks: unknown[], cafeIndex: number): CsvDrink[] {
+  return drinks.filter((drink, drinkIndex): drink is JsonRecord & { score: number } => {
+    if (!isRecord(drink)) {
       console.warn(`Cafe ${cafeIndex + 1}, Drink ${drinkIndex + 1}: Invalid drink object - skipping`)
       return false
     }
@@ -156,13 +180,13 @@ function validateDrinks(drinks: any[], cafeIndex: number): any[] {
     return true
   }).map(drink => {
     return {
-      name: drink.name || 'Iced Matcha Latte',
+      name: optionalString(drink.name) || 'Iced Matcha Latte',
       score: drink.score,
-      priceAmount: drink.priceAmount ?? null,
-      priceCurrency: drink.priceCurrency ?? null,
-      gramsUsed: drink.gramsUsed ?? null,
-      isDefault: drink.isDefault ?? false,
-      notes: drink.notes ?? null,
+      priceAmount: nullableNumber(drink.priceAmount),
+      priceCurrency: nullableString(drink.priceCurrency),
+      gramsUsed: nullableNumber(drink.gramsUsed),
+      isDefault: drink.isDefault === true,
+      notes: nullableString(drink.notes),
     }
   })
 }

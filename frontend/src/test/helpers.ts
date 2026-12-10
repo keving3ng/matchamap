@@ -36,8 +36,8 @@ function mockStorage(): StateStorage & {
   store: Record<string, string>
   reset: () => void
   clear: () => void
-  get: (key: string) => any
-  set: (key: string, value: any) => void
+  get: (key: string) => unknown
+  set: (key: string, value: unknown) => void
 } {
   let store: Record<string, string> = {}
 
@@ -59,7 +59,7 @@ function mockStorage(): StateStorage & {
       storage.store = store
     },
     // Helper to get parsed data
-    get: (key: string) => {
+    get: (key: string): unknown => {
       const item = store[key]
       if (!item) return null
       try {
@@ -70,7 +70,7 @@ function mockStorage(): StateStorage & {
       }
     },
     // Helper to set data in Zustand format
-    set: (key: string, value: any) => {
+    set: (key: string, value: unknown) => {
       store[key] = JSON.stringify({
         state: value,
         version: 0,
@@ -127,7 +127,7 @@ export function setupSessionStorage() {
 type MockApiResponse = {
   ok?: boolean
   status?: number
-  json?: () => Promise<any>
+  json?: () => Promise<unknown>
   text?: () => Promise<string>
 }
 
@@ -146,7 +146,7 @@ export const mockApi = {
   /**
    * Mock a successful GET request
    */
-  get: (url: string, data: any) => {
+  get: (url: string, data: unknown) => {
     mockApi._mocks.set(`GET:${url}`, {
       ok: true,
       status: 200,
@@ -157,7 +157,7 @@ export const mockApi = {
   /**
    * Mock a successful POST request
    */
-  post: (url: string, data: any) => {
+  post: (url: string, data: unknown) => {
     mockApi._mocks.set(`POST:${url}`, {
       ok: true,
       status: 200,
@@ -168,7 +168,7 @@ export const mockApi = {
   /**
    * Mock a successful PUT request
    */
-  put: (url: string, data: any) => {
+  put: (url: string, data: unknown) => {
     mockApi._mocks.set(`PUT:${url}`, {
       ok: true,
       status: 200,
@@ -179,7 +179,7 @@ export const mockApi = {
   /**
    * Mock a successful DELETE request
    */
-  delete: (url: string, data: any = {}) => {
+  delete: (url: string, data: unknown = {}) => {
     mockApi._mocks.set(`DELETE:${url}`, {
       ok: true,
       status: 200,
@@ -210,7 +210,7 @@ export const mockApi = {
    * Call this in beforeEach or test setup
    */
   setup: () => {
-    globalThis.fetch = vi.fn((url: string | URL | Request, options?: RequestInit) => {
+    globalThis.fetch = vi.fn<typeof fetch>((url, options) => {
       const method = (options?.method || 'GET').toUpperCase()
       const urlStr = typeof url === 'string' ? url : url.toString()
 
@@ -232,7 +232,7 @@ export const mockApi = {
       }
 
       return Promise.resolve(mock as Response)
-    }) as any
+    })
   },
 }
 
@@ -273,5 +273,5 @@ export function createMockLocationError(
 // ==================== TypeScript Augmentation ====================
 
 declare global {
-  var __TEST_FEATURE_FLAGS__: Record<string, any>
+  var __TEST_FEATURE_FLAGS__: Record<string, unknown>
 }

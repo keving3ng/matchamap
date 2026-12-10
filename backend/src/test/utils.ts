@@ -114,7 +114,19 @@ export function createAuthenticatedRequest(
 
 // Database test helpers
 
-async function initTestDatabase(env: any) {
+interface TestEnv {
+  DB: D1Database;
+}
+
+interface ErrorBody {
+  error: string;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function initTestDatabase(env: TestEnv) {
   // Check if database is already initialized by checking for users table
   try {
     const result = await env.DB.prepare('SELECT name FROM sqlite_master WHERE type="table" AND name="users"').first();
@@ -141,20 +153,21 @@ async function initTestDatabase(env: any) {
 
     try {
       await env.DB.prepare(statement).run();
-    } catch (execError: any) {
+    } catch (execError) {
+      const message = errorMessage(execError);
       // Ignore "already exists" and "duplicate" errors
-      if (!execError.message?.includes('already exists') &&
-          !execError.message?.includes('duplicate column') &&
-          !execError.message?.includes('duplicate table') &&
-          !execError.message?.includes('duplicate index')) {
-        console.error('Schema init error:', execError.message, '\nStatement:', statement.substring(0, 150));
+      if (!message.includes('already exists') &&
+          !message.includes('duplicate column') &&
+          !message.includes('duplicate table') &&
+          !message.includes('duplicate index')) {
+        console.error('Schema init error:', message, '\nStatement:', statement.substring(0, 150));
         // Don't throw, continue with next statement
       }
     }
   }
 }
 
-export async function cleanupTestData(env: any) {
+export async function cleanupTestData(env: TestEnv) {
   // Initialize database schema if not already done
   await initTestDatabase(env);
 
@@ -180,16 +193,17 @@ export async function cleanupTestData(env: any) {
   for (const table of tables) {
     try {
       await env.DB.exec(`DELETE FROM ${table}`);
-    } catch (error: any) {
+    } catch (error) {
+      const message = errorMessage(error);
       // Silently ignore "no such table" errors
-      if (!error.message?.includes('no such table')) {
-        console.warn(`Cleanup warning for table ${table}:`, error.message);
+      if (!message.includes('no such table')) {
+        console.warn(`Cleanup warning for table ${table}:`, message);
       }
     }
   }
 }
 
-export async function seedTestData(env: any) {
+export async function seedTestData(env: TestEnv) {
   // Note: No cities table - city is a column in cafes table
   // The mockCity data is still available for tests to create cafes with city values
 
@@ -225,15 +239,15 @@ export function expectJsonResponse(response: Response, expectedStatus: number = 
   expect(response.headers.get('content-type')).toContain('application/json');
 }
 
-export async function expectErrorResponse(response: Response, expectedStatus: number, expectedMessage?: string): Promise<any> {
+export async function expectErrorResponse(response: Response, expectedStatus: number, expectedMessage?: string): Promise<ErrorBody> {
   expect(response.status).toBe(expectedStatus);
   expect(response.headers.get('content-type')).toContain('application/json');
 
   if (expectedMessage) {
-    const data = await response.json() as any;
+    const data = await response.json() as ErrorBody;
     expect(data.error).toContain(expectedMessage);
     return data;
   }
 
-  return await response.json() as any;
+  return await response.json() as ErrorBody;
 }

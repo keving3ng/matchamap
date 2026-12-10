@@ -2,13 +2,15 @@ import { getDb, adminAuditLog } from '../db';
 import { Env } from '../types';
 import { AuthenticatedRequest } from '../middleware/auth';
 
+type AuditState = Record<string, unknown>;
+
 export interface AuditLogParams {
   action: 'CREATE' | 'UPDATE' | 'DELETE';
   resourceType: 'cafe' | 'drink' | 'event' | 'feed_item' | 'user' | 'user_role';
   resourceId: number;
   changesSummary?: string;
-  beforeState?: any;
-  afterState?: any;
+  beforeState?: AuditState;
+  afterState?: AuditState;
 }
 
 /**
@@ -54,8 +56,8 @@ export function generateChangesSummary(
   action: 'CREATE' | 'UPDATE' | 'DELETE',
   resourceType: string,
   resourceName?: string,
-  beforeState?: any,
-  afterState?: any
+  beforeState?: AuditState,
+  afterState?: AuditState
 ): string {
   const resourceDisplay = resourceName || `${resourceType} #${afterState?.id || beforeState?.id}`;
   

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
 import { useCafeSelection } from '../useCafeSelection'
@@ -63,8 +63,17 @@ describe('useCafeSelection', () => {
     }
   ]
 
-  let mockUIStore: any
-  let mockCafeStore: any
+  interface MockUIStore {
+    setShowPopover: Mock
+    closePopover: Mock
+  }
+  interface MockCafeStore {
+    selectedCafe: unknown
+    setSelectedCafe: Mock
+  }
+
+  let mockUIStore: MockUIStore
+  let mockCafeStore: MockCafeStore
 
   beforeEach(async () => {
     vi.clearAllMocks()
