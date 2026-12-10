@@ -1,0 +1,479 @@
+{
+  "backend/scripts/create-admin.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    }
+  },
+  "backend/src/constants.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 10
+    }
+  },
+  "backend/src/db/index.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "matcha/no-barrel-reexport": {
+      "count": 1
+    }
+  },
+  "backend/src/middleware/rateLimit.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 3
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "backend/src/routes/auth.ts": {
+    "max-depth": {
+      "count": 2
+    }
+  },
+  "backend/src/routes/cafes.ts": {
+    "matcha/no-explicit-any": {
+      "count": 5
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 5
+    }
+  },
+  "backend/src/routes/cities.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    }
+  },
+  "backend/src/routes/drinks.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "matcha/no-explicit-any": {
+      "count": 4
+    },
+    "max-depth": {
+      "count": 2
+    }
+  },
+  "backend/src/routes/events.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "backend/src/routes/import.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 2
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 4
+    }
+  },
+  "backend/src/routes/places.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "backend/src/routes/waitlist.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 13
+    }
+  },
+  "backend/src/test/utils.ts": {
+    "max-depth": {
+      "count": 2
+    }
+  },
+  "backend/src/utils/auditLog.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 2
+    },
+    "matcha/no-explicit-any": {
+      "count": 4
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 3
+    }
+  },
+  "backend/src/utils/auth.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "backend/src/utils/fraudDetection.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 15
+    }
+  },
+  "backend/src/utils/placesEnrichment.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "backend/src/validators/index.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 16
+    }
+  },
+  "frontend/scripts/check-bundle-size.js": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/BottomNavigation.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 9
+    }
+  },
+  "frontend/src/components/ContactPage.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "matcha/no-bare-timers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/DetailView.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    }
+  },
+  "frontend/src/components/EventDetailView.tsx": {
+    "matcha/todo-needs-ticket": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/EventsView.tsx": {
+    "matcha/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "frontend/src/components/ListView.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 15
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/MapView.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 17
+    },
+    "matcha/no-bare-timers": {
+      "count": 4
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 4
+    }
+  },
+  "frontend/src/components/PassportView.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    }
+  },
+  "frontend/src/components/TikTokIcon.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/__tests__/ComingSoon.test.tsx": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/__tests__/ContactPage.test.tsx": {
+    "matcha/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "frontend/src/components/__tests__/DetailView.test.tsx": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/AdminErrorBoundary.tsx": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 6
+    }
+  },
+  "frontend/src/components/admin/BulkImporterPage.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/CafeForm.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "matcha/no-bare-timers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/ComponentErrorBoundary.tsx": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 4
+    }
+  },
+  "frontend/src/components/admin/DrinksManagement.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/EventManagementPage.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/StatsPage.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/WaitlistPage.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/admin/__tests__/StatsPage.test.tsx": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/icons/index.ts": {
+    "matcha/no-barrel-reexport": {
+      "count": 66
+    }
+  },
+  "frontend/src/components/ui/Skeleton.tsx": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/components/ui/index.ts": {
+    "matcha/no-barrel-reexport": {
+      "count": 5
+    }
+  },
+  "frontend/src/constants/copy.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/__tests__/useLeafletMap.test.ts": {
+    "matcha/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "frontend/src/hooks/useAppFeatures.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/useCafeSelection.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/useGeolocation.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/useLazyData.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/useLeafletMap.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 16
+    },
+    "matcha/no-bare-timers": {
+      "count": 1
+    },
+    "matcha/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "frontend/src/hooks/useRouteVisualization.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 9
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/hooks/useVisitedCafes.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/__tests__/authStore.test.ts": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/__tests__/locationStore.test.ts": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/__tests__/visitedCafesStore.test.ts": {
+    "matcha/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/authStore.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/cityStore.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 16
+    }
+  },
+  "frontend/src/stores/dataStore.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/stores/locationStore.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/types/json.d.ts": {
+    "matcha/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "frontend/src/utils/__tests__/distance.test.ts": {
+    "matcha/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "frontend/src/utils/analyticsBatcher.ts": {
+    "matcha/no-bare-timers": {
+      "count": 2
+    }
+  },
+  "frontend/src/utils/api.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 2
+    }
+  },
+  "frontend/src/utils/csvParser.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    },
+    "matcha/todo-needs-ticket": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 9
+    }
+  },
+  "frontend/src/utils/deviceDetection.ts": {
+    "@typescript-eslint/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    }
+  },
+  "frontend/src/utils/distance.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 21
+    }
+  },
+  "frontend/src/utils/hoursFormatter.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 9
+    },
+    "max-depth": {
+      "count": 5
+    }
+  },
+  "frontend/src/utils/jsonParser.ts": {
+    "matcha/no-explicit-any": {
+      "count": 4
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "frontend/src/utils/mapMarkers.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 3
+    }
+  },
+  "frontend/src/utils/metrics.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/utils/routing.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    }
+  },
+  "frontend/src/utils/urlSafety.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/utils/validation.ts": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 1
+    }
+  },
+  "frontend/src/utils/webVitals.ts": {
+    "matcha/todo-needs-ticket": {
+      "count": 1
+    }
+  },
+  "scripts/check-test-budget.mjs": {
+    "@typescript-eslint/no-magic-numbers": {
+      "count": 4
+    }
+  }
+}

@@ -36,7 +36,6 @@ export function parseJsonToCafes(jsonText: string): JsonParseResult {
 /**
  * Validate array of cafes
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function validateCafes(data: any[]): JsonParseResult {
   const errors: string[] = []
   const cafes: CsvCafe[] = []
@@ -76,7 +75,6 @@ function validateCafes(data: any[]): JsonParseResult {
 /**
  * Validate a single cafe object
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function validateCafe(cafe: any, index: number): string[] {
   const errors: string[] = []
 
@@ -136,7 +134,6 @@ function validateCafe(cafe: any, index: number): string[] {
 /**
  * Validate drinks array
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function validateDrinks(drinks: any[], cafeIndex: number): any[] {
   return drinks.filter((drink, drinkIndex) => {
     if (typeof drink !== 'object' || drink === null) {

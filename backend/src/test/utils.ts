@@ -122,7 +122,7 @@ async function initTestDatabase(env: any) {
       // Database already initialized
       return;
     }
-  } catch (error: any) {
+  } catch {
     // If check fails, proceed with initialization
     console.log('Database check failed, initializing...');
   }

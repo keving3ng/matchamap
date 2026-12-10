@@ -38,7 +38,7 @@ jobs:
         run: npm run typecheck
 
       - name: Lint (GitHub annotations)
-        run: npm run lint:ci --workspace=frontend -- -f gha
+        run: npm run lint:ci -- -f gha
 
       - name: Security audit
         run: npm audit --audit-level=high --omit=dev
