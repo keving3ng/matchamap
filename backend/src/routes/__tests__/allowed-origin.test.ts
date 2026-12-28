@@ -16,7 +16,7 @@ async function importCafeFrom(origin: string): Promise<Response> {
     headers: {
       Origin: origin,
       'Content-Type': 'text/plain',
-      Authorization: `Bearer ${token}`,
+      Cookie: `access_token=${token}`,
     },
     body: JSON.stringify({ cafes: [] }),
   });
@@ -39,7 +39,7 @@ describe('cross-site writes', () => {
   it('lets an admin write from the site through', async () => {
     const response = await importCafeFrom('https://matchamap.club');
 
-    expect(response.status).not.toBe(403);
+    expect(await response.text()).toContain('Validation failed');
   });
 
   it('keeps the sign-in cookie on the same site', () => {
