@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "rm -rf dist && cp -r on-a-break dist",
+    "build:site": "vite build",
     "build:analyze": "ANALYZE=true vite build",
     "preview": "vite preview",
     "pretest": "node ../scripts/check-test-budget.mjs",
