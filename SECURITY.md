@@ -31,7 +31,7 @@ Please report security issues privately. **Do not** open a public GitHub issue.
 ## Known limitations
 
 - Rate-limit counters reset when a Worker isolate restarts. Cloudflare's edge protection is the backstop.
-- No CSRF tokens; `SameSite` cookies and the CORS allowlist are the mitigation.
+- No CSRF tokens; `SameSite=Lax` cookies and an `Origin` check on admin and auth writes are the mitigation.
 - Login timing may allow user enumeration; rate limiting reduces the impact.
 
 ## Before a production deploy

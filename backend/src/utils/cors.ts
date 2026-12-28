@@ -1,12 +1,12 @@
 import { Env } from '../types';
 import { HTTP_STATUS } from '../constants';
 
-export function getCorsHeaders(request: Request, env: Env): Record<string, string> {
-  const origin = request.headers.get('Origin');
-  const allowedOrigins = env.ALLOWED_ORIGINS?.split(',').map(o => o.trim()) || [];
+function getAllowedOrigins(env: Env): string[] {
+  return env.ALLOWED_ORIGINS?.split(',').map(o => o.trim()) || [];
+}
 
-  // Check if origin is allowed
-  const isAllowed = allowedOrigins.some(allowed => {
+export function isAllowedOrigin(origin: string | null, env: Env): boolean {
+  return getAllowedOrigins(env).some(allowed => {
     if (allowed.includes('*')) {
       // Handle wildcard domains like https://*.matchamap.pages.dev
       // Escape special regex chars except *, then replace * with [a-z0-9-]+
@@ -23,6 +23,12 @@ export function getCorsHeaders(request: Request, env: Env): Record<string, strin
     }
     return allowed === origin;
   });
+}
+
+export function getCorsHeaders(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin');
+  const allowedOrigins = getAllowedOrigins(env);
+  const isAllowed = isAllowedOrigin(origin, env);
 
   return {
     'Access-Control-Allow-Origin': isAllowed && origin ? origin : (allowedOrigins[0] || '*'),

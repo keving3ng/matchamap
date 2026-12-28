@@ -49,14 +49,8 @@ export function createAuthCookie(
   // Determine if we're in production or local development
   const isProduction = !isLocalDevelopment(env);
 
-  // SameSite cookie policy:
-  // - Production with custom domain (api.matchamap.club): Use 'None' to allow cross-site cookies
-  // - Production without custom domain: Use 'Strict' for maximum security
-  // - Development (HTTP): Omit SameSite to allow cross-origin cookies on localhost
-  //   (SameSite=Lax would block cookies from localhost:3000 to localhost:8787)
-  //   (SameSite=None requires Secure flag, which doesn't work on HTTP)
   const sameSiteAttr = isProduction
-    ? (env.COOKIE_DOMAIN ? 'SameSite=None' : 'SameSite=Strict')
+    ? (env.COOKIE_DOMAIN ? 'SameSite=Lax' : 'SameSite=Strict')
     : null;
 
   // Only use Secure flag on HTTPS (production)
@@ -93,7 +87,7 @@ export function createAuthCookie(
 export function clearAuthCookie(name: string, path: string = '/', env: Env): string {
   const isProduction = !isLocalDevelopment(env);
   const sameSiteAttr = isProduction
-    ? (env.COOKIE_DOMAIN ? 'SameSite=None' : 'SameSite=Strict')
+    ? (env.COOKIE_DOMAIN ? 'SameSite=Lax' : 'SameSite=Strict')
     : null;
   const secureFlag = isProduction ? 'Secure' : null;
   const domainAttr = (isProduction && env.COOKIE_DOMAIN) ? `Domain=${env.COOKIE_DOMAIN}` : null;

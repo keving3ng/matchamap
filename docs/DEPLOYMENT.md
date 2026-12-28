@@ -45,7 +45,7 @@ Auth uses httpOnly cookies, so the API must be on a subdomain of the site (`api.
 2. Frontend: `VITE_API_URL=https://api.matchamap.club` in `frontend/.env.production`.
 3. Backend `[vars]` in `backend/wrangler.toml`: `COOKIE_DOMAIN = ".matchamap.club"` and the site in `ALLOWED_ORIGINS`.
 
-With `COOKIE_DOMAIN` set, cookies are `SameSite=None; Secure; Domain=.matchamap.club`; without it they are `SameSite=Strict` and host-only. Check with:
+With `COOKIE_DOMAIN` set, cookies are `SameSite=Lax; Secure; Domain=.matchamap.club`, so admin sign-in works on `matchamap.club` but not on `*.pages.dev`; without it they are `SameSite=Strict` and host-only. Check with:
 
 ```bash
 curl -i https://api.matchamap.club/api/auth/login -H "Content-Type: application/json" \

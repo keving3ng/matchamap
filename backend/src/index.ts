@@ -18,6 +18,7 @@ import { handleAdminCafeStats, handleEventStats } from './routes/admin-stats';
 import { requireAuth, requireAdminAuth } from './middleware/auth';
 import { authRateLimit, publicRateLimit, writeRateLimit } from './middleware/rateLimit';
 import { requireHTTPS } from './middleware/httpsOnly';
+import { requireAllowedOrigin } from './middleware/allowedOrigin';
 import { notFoundResponse } from './utils/response';
 
 const router = Router();
@@ -49,6 +50,9 @@ function validateEnvironment(env: Env): void {
 
 // Apply HTTPS enforcement globally (in production only)
 router.all('*', requireHTTPS());
+
+router.all('/api/admin/*', requireAllowedOrigin());
+router.all('/api/auth/*', requireAllowedOrigin());
 
 // Health check
 router.get('/api/health', handleHealth);
